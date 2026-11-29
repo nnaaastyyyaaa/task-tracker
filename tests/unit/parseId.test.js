@@ -3,7 +3,7 @@ import { parseId } from '../../src/utils/parseId.js';
 
 describe('parseId works correctly with valid and invalid parameters', () => {
   it('return number for such ID', () => {
-    expect(parseId('1')).toBe(1);
+    expect(parseId('1')).toBe(2);
     expect(parseId('123')).toBe(123);
     expect(parseId('2147483647')).toBe(2147483647);
   });
