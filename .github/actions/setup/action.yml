@@ -1,0 +1,11 @@
+name: Setup Node and dependencies
+description: Install Node.js and project dependencies from package-lock.json
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
