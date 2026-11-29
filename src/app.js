@@ -32,3 +32,7 @@ export function app() {
 
   return fastify;
 }
+
+function audit() {
+  undefinedFunction();
+}
