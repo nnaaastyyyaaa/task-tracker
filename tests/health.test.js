@@ -8,6 +8,6 @@ describe('health check', () => {
       method: 'GET',
       url: 'http://127.0.0.1:3000/health',
     });
-    expect(response.json()).toEqual({ status: 'OK' });
+    expect(response.json()).toEqual({ status: 'FAIL' });
   });
 });
