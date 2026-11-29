@@ -32,3 +32,5 @@ export function app() {
 
   return fastify;
 }
+
+const   x  =   1
