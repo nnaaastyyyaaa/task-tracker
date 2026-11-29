@@ -17,3 +17,5 @@ fastify.listen(
     fastify.log.info(`Server listening at ${address}`);
   },
 );
+
+const = ;
