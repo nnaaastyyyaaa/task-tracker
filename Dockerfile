@@ -14,6 +14,7 @@ RUN npm ci --omit=dev --ignore-scripts \
   && npx prisma generate
 
 COPY src ./src
+COPY scripts ./scripts
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
