@@ -26,6 +26,7 @@ export function app() {
   });
 
   fastify.get('/health', () => ({ status: 'OK' }));
+  fastify.get('/version', () => ({ sha: process.env.GIT_SHA ?? 'unknown' }));
   fastify.register(userRoutes, { userService, checkUser });
   fastify.register(projectRoutes, { projectService, checkUser });
   fastify.register(taskRoutes, { taskService, checkUser });

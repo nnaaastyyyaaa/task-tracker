@@ -1,0 +1,12 @@
+node_modules
+frontend
+tests
+docs
+ai
+standards
+.git
+.github
+.husky
+.env
+.env.*
+*.md
