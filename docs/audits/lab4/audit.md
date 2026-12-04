@@ -1,10 +1,53 @@
-# Аудит CI: докази, що CI блокує порушення
+# Аудит CI/CD: докази
 
+Усі скріншоти лежать у `docs/audits/lab4/img/`. Вимоги (CI-xx, M-x, CD-xx, A-x) описані в `docs/specs/lab4/spec.md`.
+
+## 1. CI реально падає на порушеннях (CI-01…CI-05)
+
+Для кожного порушення створено окрему гілку й PR, який не мерджився.
 
 | # | Порушення | Гілка | PR | Коміт | Червоні джоби | Зелені джоби | Merge |
 |---|---|---|---|---|---|---|---|
-| 1 | Поганий формат (`src/app.js`) | `audit/format` | #7 | `546af5a` | `format` (22 с) | `build`, `commit-lint`, `lint`, `test` | заблоковано |
-| 2 | Невизначена функція (`src/app.js`) | `audit/lint` | #8 | `ff710fb` | `lint` (15 с) | `build`, `commit-lint`, `format`, `test` | заблоковано |
-| 3 | Синтаксична помилка (`src/server.js`) | `audit/build` | #10 | `76059b1` | `build` (18 с), `format` (19 с), `lint` (15 с) | `commit-lint`, `test` | заблоковано |
+| 1 | Поганий формат| `audit/format` | #7 | `546af5a` | `format` (22 с) | `build`, `commit-lint`, `lint`, `test` | заблоковано |
+| 2 | Невизначена функція| `audit/lint` | #8 | `ff710fb` | `lint` (15 с) | `build`, `commit-lint`, `format`, `test` | заблоковано |
+| 3 | Синтаксична помилка | `audit/build` | #10 | `76059b1` | `build` (18 с), `format` (19 с), `lint` (15 с) | `commit-lint`, `test` | заблоковано |
 | 4 | Повідомлення коміту `fixed stuff` | `audit/commit` | #11 | `e6f1c3d` | `commit-lint` (16 с) | `build`, `format`, `lint`, `test` | заблоковано |
-| 5 | Зламаний юніт-тест (`tests/unit/parseId.test.js`) | `audit/test` | #12 | `b8496c1` | `test` (34 с) | `build`, `commit-lint`, `format`, `lint` | заблоковано |
+| 5 | Зламаний юніт-тест | `audit/test` | #12 | `b8496c1` | `test` (34 с) | `build`, `commit-lint`, `format`, `lint` | заблоковано |
+
+## 2. Політика мерджа (M-1…M-4)
+
+| Вимога | Що перевірено | Результат | Доказ |
+|---|---|---|---|
+| M-2 | PR із червоним CI (#<номер>): кнопка Merge недоступна | заблоковано |
+| M-1 | `git push origin main` напряму | відхилено|
+| M-3 | PR, гілка якого відстає від `main` (PR #<номер>): GitHub вимагає «Update branch» | merge недоступний до оновлення гілки |
+
+## 3. CD: коміт у `main` розгортається на staging (CD-01…CD-04)
+
+**Staging:** `https://task-tracker-staging-culw.onrender.com/`
+
+## 4. Blue-green: нова версія не отримує трафік, доки не готова
+
+**Сценарій.** У `docker-entrypoint.sh` додано `exit 1` на початку, тож контейнер нової версії гарантовано не стартує. CI на цій зміні зелений, бо він не запускає entrypoint (PR #<номер>, `img/bg-pr-green.png`).
+
+| Етап | Що перевірено | Результат |
+|---|---|---|---|
+| До змін | `/version` повертає SHA `15b11015874b0a0a622d220351149f6034372c06` | працює |
+| Під час невдалого деплою | Render Events/Logs: деплой `59c014f197ef28575c3c29109e08317636bcb8be` не стартував, попередній деплой лишається Live |  |
+| Під час невдалого деплою | `/version` і `/health` відповідають | `/version` повертає **стару** SHA , `/health` `OK` |
+| CD | Крок очікування завершується помилкою | `staging did not reach 59c014f197ef28575c3c29109e08317636bcb8be in time` | `img/bg-cd-failed.png` |
+| Після відкату | PR #<номер> (`fix: restore container start...`), CD зелений, `/version` повертає SHA коміту відкату | `<фактичний результат>` |
+
+**Висновок:** поки нова версія не пройшла старт і health check, трафік обслуговувала стара; помилка деплою зупинила CD і не вплинула на доступність staging.
+
+## 5. Окремі кроки міграцій на staging (A-1, розділ 4 spec)
+
+Скрипти запущено з комп'ютера розробника через зовнішню адресу БД Render з `sslmode=require` (див. ADR-09). Адресу БД не показано на скріншотах.
+
+| Крок | Команда | Результат |
+|---|---|---|
+| Оновлення даних | `npm run db:backfill` | `done, inserted <N>` |
+| Індекси, 1-й запуск | `npm run db:indexes` | `Task_project_id_assignee_id_idx: ok (<мс> ms)` |
+| Індекси, 2-й запуск | `npm run db:indexes` | `ok`, без помилок (ідемпотентність) |
+
+Доказ: `img/scripts-staging.png`. CI до БД доступу не мав: усі три команди виконано поза GitHub Actions.
