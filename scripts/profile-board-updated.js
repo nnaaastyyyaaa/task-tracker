@@ -62,7 +62,12 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
 try {
   for (const l of LIMITS) {
     const limit = l === 'none' ? undefined : l;
-    const label = limit === undefined ? 'no limit' : `limit=${limit}`;
+    // Without `limit` the server default applies; run with
+    // TASK_LIST_DEFAULT_LIMIT=none to measure the old "all tasks" response.
+    const label =
+      limit === undefined
+        ? `no limit (TASK_LIST_DEFAULT_LIMIT=${process.env.TASK_LIST_DEFAULT_LIMIT ?? 'unset → 100'})`
+        : `limit=${limit}`;
 
     const svc = await measure(() =>
       taskService.listByProject(user, PROJECT_ID, { limit }),

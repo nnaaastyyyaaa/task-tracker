@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import TaskCard, { PRIORITIES, STATUSES } from '../components/TaskCard.jsx';
+
+// The server never returns more than one page; the board loads further pages on demand.
+const PAGE_SIZE = 100;
 
 export default function Project() {
   const { projectId } = useParams();
@@ -11,6 +14,10 @@ export default function Project() {
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  // How many tasks the user has already loaded: a reload after a change keeps them.
+  const loadedCount = useRef(0);
   const [filter, setFilter] = useState('all');
   const [error, setError] = useState('');
   const [fatal, setFatal] = useState('');
@@ -34,19 +41,58 @@ export default function Project() {
     }
   }, [projectId]);
 
+  const mine = filter === 'mine';
+
   const loadTasks = useCallback(async () => {
     try {
-      setTasks(await api.tasks.list(projectId, { mine: filter === 'mine' }));
+      let items = [];
+      let cursor = null;
+      do {
+        const page = await api.tasks.list(projectId, {
+          mine,
+          limit: PAGE_SIZE,
+          cursor: cursor ?? undefined,
+        });
+        items = items.concat(page.items);
+        cursor = page.nextCursor;
+      } while (cursor && items.length < loadedCount.current);
+
+      loadedCount.current = items.length;
+      setTasks(items);
+      setNextCursor(cursor);
     } catch (err) {
       setError(err.message);
     }
-  }, [projectId, filter]);
+  }, [projectId, mine]);
+
+  async function loadMore() {
+    setLoadingMore(true);
+    try {
+      const page = await api.tasks.list(projectId, {
+        mine,
+        limit: PAGE_SIZE,
+        cursor: nextCursor,
+      });
+      setTasks((prev) => {
+        const next = [...prev, ...page.items];
+        loadedCount.current = next.length;
+        return next;
+      });
+      setNextCursor(page.nextCursor);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   useEffect(() => {
     loadProject();
   }, [loadProject]);
 
   useEffect(() => {
+    // A new project or filter starts from the first page.
+    loadedCount.current = 0;
     loadTasks();
   }, [loadTasks]);
 
@@ -224,6 +270,15 @@ export default function Project() {
           );
         })}
       </div>
+
+      {nextCursor && (
+        <div className="load-more">
+          <span className="muted">Показано {tasks.length} задач</span>
+          <button type="button" className="btn" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? 'Завантаження…' : 'Завантажити ще'}
+          </button>
+        </div>
+      )}
     </>
   );
 }

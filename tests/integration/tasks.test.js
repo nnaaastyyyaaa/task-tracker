@@ -365,11 +365,38 @@ describe('Tasks API', () => {
         expect(body.meta.nextCursor).toBeNull();
       });
 
-      it('keeps the legacy response (no meta) when no limit is given', async () => {
+      it('applies the default page size when no limit is given', async () => {
         const body = (await get('')).json();
 
         expect(body.data).toHaveLength(5);
-        expect(body.meta).toBeUndefined();
+        expect(body.meta).toEqual({ limit: 100, nextCursor: null });
+      });
+
+      it('walks only the tasks of the current user with ?assignee=me', async () => {
+        const owner = await prisma.user.findUnique({ where: { email: firstUser.email } });
+        await prisma.task.createMany({
+          data: Array.from({ length: 3 }, (_, i) => ({
+            project_id: projectId,
+            title: `owner task ${i}`,
+            assignee_id: owner.id,
+            created_at: new Date('2026-10-01T10:00:00.000Z'),
+          })),
+        });
+        cookie = await loginAndGetCookie({
+          email: secondUser.email,
+          password: secondUser.password,
+        });
+
+        const seen = [];
+        let query = '?assignee=me&limit=2';
+        for (let guard = 0; guard < 10; guard += 1) {
+          const body = (await get(query)).json();
+          seen.push(...body.data.map((t) => t.id));
+          if (body.meta.nextCursor === null) break;
+          query = `?assignee=me&limit=2&cursor=${encodeURIComponent(body.meta.nextCursor)}`;
+        }
+
+        expect(seen).toEqual(ids);
       });
 
       it.each(['?limit=0', '?limit=abc', '?limit=501', '?limit=2&cursor=garbage'])(

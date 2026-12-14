@@ -14,7 +14,7 @@ export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
 
-async function request(method, path, body) {
+async function send(method, path, body) {
   const hasBody = body !== undefined;
 
   const response = await fetch(BASE + path, {
@@ -46,7 +46,18 @@ async function request(method, path, body) {
     throw new ApiError(response.status, code, message);
   }
 
+  return payload;
+}
+
+async function request(method, path, body) {
+  const payload = await send(method, path, body);
   return payload?.data ?? null;
+}
+
+// GET /projects/:id/tasks is paged: { data, meta: { limit, nextCursor } }.
+async function requestPage(path) {
+  const payload = await send('GET', path);
+  return { items: payload?.data ?? [], nextCursor: payload?.meta?.nextCursor ?? null };
 }
 
 export const api = {
@@ -62,8 +73,14 @@ export const api = {
     addMember: (id, email) => request('POST', `/projects/${id}/members`, { email }),
   },
   tasks: {
-    list: (projectId, { mine = false } = {}) =>
-      request('GET', `/projects/${projectId}/tasks${mine ? '?assignee=me' : ''}`),
+    list: (projectId, { mine = false, limit, cursor } = {}) => {
+      const query = new URLSearchParams();
+      if (mine) query.set('assignee', 'me');
+      if (limit !== undefined) query.set('limit', String(limit));
+      if (cursor) query.set('cursor', cursor);
+      const qs = query.toString();
+      return requestPage(`/projects/${projectId}/tasks${qs ? `?${qs}` : ''}`);
+    },
     create: (projectId, data) => request('POST', `/projects/${projectId}/tasks`, data),
     update: (id, data) => request('PATCH', `/tasks/${id}`, data),
     setStatus: (id, status) => request('PATCH', `/tasks/${id}/status`, { status }),
