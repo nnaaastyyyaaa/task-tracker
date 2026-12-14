@@ -1,0 +1,113 @@
+BEGIN
+DROP INDEX
+=== A1. first page, LIMIT 51, without the index
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2813.40..2813.53 rows=51 width=179) (actual time=1.928..1.932 rows=51 loops=1)
+   Buffers: shared hit=414
+   ->  Sort  (cost=2813.40..2850.57 rows=14868 width=179) (actual time=1.927..1.929 rows=51 loops=1)
+         Sort Key: created_at, id
+         Sort Method: top-N heapsort  Memory: 48kB
+         Buffers: shared hit=414
+         ->  Bitmap Heap Scan on "Task"  (cost=175.52..2317.37 rows=14868 width=179) (actual time=0.227..0.988 rows=15000 loops=1)
+               Recheck Cond: (project_id = 1)
+               Heap Blocks: exact=393
+               Buffers: shared hit=408
+               ->  Bitmap Index Scan on "Task_project_id_status_idx"  (cost=0.00..171.80 rows=14868 width=0) (actual time=0.197..0.197 rows=15000 loops=1)
+                     Index Cond: (project_id = 1)
+                     Buffers: shared hit=15
+ Planning:
+   Buffers: shared hit=50
+ Planning Time: 0.126 ms
+ Execution Time: 1.955 ms
+(17 rows)
+
+=== A2. deep page (after 10 000 rows), OR condition, without the index
+                                                                                        QUERY PLAN                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2589.76..2589.89 rows=51 width=179) (actual time=1.651..1.655 rows=51 loops=1)
+   Buffers: shared hit=408
+   ->  Sort  (cost=2589.76..2602.00 rows=4897 width=179) (actual time=1.651..1.653 rows=51 loops=1)
+         Sort Key: created_at, id
+         Sort Method: top-N heapsort  Memory: 48kB
+         Buffers: shared hit=408
+         ->  Bitmap Heap Scan on "Task"  (cost=173.03..2426.39 rows=4897 width=179) (actual time=0.209..1.327 rows=5000 loops=1)
+               Recheck Cond: (project_id = 1)
+               Filter: ((created_at > '2026-10-16 16:09:14.279'::timestamp without time zone) OR ((created_at = '2026-10-16 16:09:14.279'::timestamp without time zone) AND (id > 6934)))
+               Rows Removed by Filter: 10000
+               Heap Blocks: exact=393
+               Buffers: shared hit=408
+               ->  Bitmap Index Scan on "Task_project_id_status_idx"  (cost=0.00..171.80 rows=14868 width=0) (actual time=0.186..0.186 rows=15000 loops=1)
+                     Index Cond: (project_id = 1)
+                     Buffers: shared hit=15
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.052 ms
+ Execution Time: 1.663 ms
+(19 rows)
+
+=== A3. deep page, ROW comparison, without the index
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2552.59..2552.72 rows=51 width=179) (actual time=1.578..1.583 rows=51 loops=1)
+   Buffers: shared hit=408
+   ->  Sort  (cost=2552.59..2564.83 rows=4897 width=179) (actual time=1.578..1.581 rows=51 loops=1)
+         Sort Key: created_at, id
+         Sort Method: top-N heapsort  Memory: 48kB
+         Buffers: shared hit=408
+         ->  Bitmap Heap Scan on "Task"  (cost=173.03..2389.22 rows=4897 width=179) (actual time=0.276..1.275 rows=5000 loops=1)
+               Recheck Cond: (project_id = 1)
+               Filter: (ROW(created_at, id) > ROW('2026-10-16 16:09:14.279'::timestamp(3) without time zone, 6934))
+               Rows Removed by Filter: 10000
+               Heap Blocks: exact=393
+               Buffers: shared hit=408
+               ->  Bitmap Index Scan on "Task_project_id_status_idx"  (cost=0.00..171.80 rows=14868 width=0) (actual time=0.247..0.248 rows=15000 loops=1)
+                     Index Cond: (project_id = 1)
+                     Buffers: shared hit=15
+ Planning Time: 0.054 ms
+ Execution Time: 1.599 ms
+(17 rows)
+
+CREATE INDEX
+ANALYZE
+=== B1. first page, LIMIT 51, with the index
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..14.73 rows=51 width=178) (actual time=0.032..0.070 rows=51 loops=1)
+   Buffers: shared hit=51 read=3
+   ->  Index Scan using "Task_project_id_created_at_id_idx" on "Task"  (cost=0.42..4208.69 rows=14998 width=178) (actual time=0.032..0.067 rows=51 loops=1)
+         Index Cond: (project_id = 1)
+         Buffers: shared hit=51 read=3
+ Planning:
+   Buffers: shared hit=35 read=1
+ Planning Time: 0.088 ms
+ Execution Time: 0.077 ms
+(9 rows)
+
+=== B2. deep page, OR condition, with the index
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..44.68 rows=51 width=178) (actual time=2.262..2.271 rows=51 loops=1)
+   Buffers: shared hit=10026 read=49
+   ->  Index Scan using "Task_project_id_created_at_id_idx" on "Task"  (cost=0.42..4321.17 rows=4979 width=178) (actual time=2.261..2.269 rows=51 loops=1)
+         Index Cond: (project_id = 1)
+         Filter: ((created_at > '2026-10-16 16:09:14.279'::timestamp without time zone) OR ((created_at = '2026-10-16 16:09:14.279'::timestamp without time zone) AND (id > 6934)))
+         Rows Removed by Filter: 10000
+         Buffers: shared hit=10026 read=49
+ Planning Time: 0.031 ms
+ Execution Time: 2.276 ms
+(9 rows)
+
+=== B3. deep page, ROW comparison, with the index (what the service runs)
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..38.30 rows=51 width=178) (actual time=0.006..0.017 rows=51 loops=1)
+   Buffers: shared hit=54
+   ->  Index Scan using "Task_project_id_created_at_id_idx" on "Task"  (cost=0.42..3698.45 rows=4979 width=178) (actual time=0.006..0.014 rows=51 loops=1)
+         Index Cond: ((project_id = 1) AND (ROW(created_at, id) > ROW('2026-10-16 16:09:14.279'::timestamp(3) without time zone, 6934)))
+         Buffers: shared hit=54
+ Planning Time: 0.040 ms
+ Execution Time: 0.022 ms
+(7 rows)
+
+ROLLBACK
