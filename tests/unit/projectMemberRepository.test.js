@@ -83,6 +83,7 @@ describe('ProjectMemberRepository', () => {
       expect(prisma.projectMember.findMany).toHaveBeenCalledWith({
         where: { project_id: 10 },
         include: { user: { select: { id: true, name: true, email: true } } },
+        orderBy: [{ role: 'asc' }, { user_id: 'asc' }],
       });
       expect(result[0].toPublic()).toEqual({
         id: 1,

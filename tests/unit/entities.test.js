@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Project } from '../../src/modules/project/entity.js';
 import { ProjectMember } from '../../src/modules/projectMember/entity.js';
-import { Task } from '../../src/modules/task/entity.js';
 import { User } from '../../src/modules/user/entity.js';
-
-// Для форми об'єктів скрізь toStrictEqual: він ловить зайві й зниклі поля,
-// тому витік чутливих даних або втрата поля одразу валить тест.
 
 describe('User entity', () => {
   const row = {
@@ -267,121 +263,6 @@ describe('ProjectMember entity', () => {
       });
 
       expect(member.toPublic().id).toBe(7);
-    });
-  });
-});
-
-describe('Task entity', () => {
-  const createdAt = new Date('2026-01-02T03:04:05.678Z');
-  const updatedAt = new Date('2026-02-03T04:05:06.789Z');
-
-  const row = {
-    id: 11,
-    project_id: 3,
-    title: 'Write docs',
-    description: 'Details',
-    assignee_id: 7,
-    priority: 'high',
-    status: 'review',
-    created_at: createdAt,
-    updated_at: updatedAt,
-  };
-
-  const fields = {
-    id: 11,
-    projectId: 3,
-    title: 'Write docs',
-    description: 'Details',
-    assigneeId: 7,
-    priority: 'high',
-    status: 'review',
-    createdAt,
-    updatedAt,
-  };
-
-  describe('constructor', () => {
-    it('stores every field', () => {
-      const task = new Task(fields);
-
-      expect(task.id).toBe(11);
-      expect(task.projectId).toBe(3);
-      expect(task.title).toBe('Write docs');
-      expect(task.description).toBe('Details');
-      expect(task.assigneeId).toBe(7);
-      expect(task.priority).toBe('high');
-      expect(task.status).toBe('review');
-      expect(task.createdAt).toBe(createdAt);
-      expect(task.updatedAt).toBe(updatedAt);
-    });
-  });
-
-  describe('fromEntity', () => {
-    it('maps snake_case columns to camelCase fields', () => {
-      expect(Task.fromEntity(row)).toStrictEqual(fields);
-    });
-
-    it('returns a plain object, not a Task instance', () => {
-      // Фіксуємо поточну поведінку: fromEntity не створює екземпляр Task,
-      // тож метод toPublic у результаті недоступний.
-      const result = Task.fromEntity(row);
-
-      expect(result instanceof Task).toBe(false);
-      expect(result.toPublic).toBe(undefined);
-    });
-
-    it('keeps an unassigned task with assigneeId null', () => {
-      expect(Task.fromEntity({ ...row, assignee_id: null }).assigneeId).toBe(null);
-    });
-  });
-
-  describe('toEntity', () => {
-    it('returns only the writable columns', () => {
-      expect(new Task(fields).toEntity()).toStrictEqual({
-        project_id: 3,
-        title: 'Write docs',
-        description: 'Details',
-        assignee_id: 7,
-        priority: 'high',
-      });
-    });
-
-    it('leaves out id, status and timestamps so that the database sets them', () => {
-      const entity = new Task(fields).toEntity();
-
-      expect('id' in entity).toBe(false);
-      expect('status' in entity).toBe(false);
-      expect('created_at' in entity).toBe(false);
-      expect('updated_at' in entity).toBe(false);
-    });
-  });
-
-  describe('toPublic', () => {
-    it('returns camelCase fields with timestamps as ISO strings', () => {
-      expect(new Task(fields).toPublic()).toStrictEqual({
-        id: 11,
-        projectId: 3,
-        title: 'Write docs',
-        description: 'Details',
-        assigneeId: 7,
-        priority: 'high',
-        status: 'review',
-        createdAt: '2026-01-02T03:04:05.678Z',
-        updatedAt: '2026-02-03T04:05:06.789Z',
-      });
-    });
-
-    it('does not mix up createdAt and updatedAt', () => {
-      const result = new Task(fields).toPublic();
-
-      expect(result.createdAt).toBe(createdAt.toISOString());
-      expect(result.updatedAt).toBe(updatedAt.toISOString());
-      expect(result.createdAt === result.updatedAt).toBe(false);
-    });
-
-    it('keeps assigneeId null for an unassigned task', () => {
-      const result = new Task({ ...fields, assigneeId: null }).toPublic();
-
-      expect(result.assigneeId).toBe(null);
     });
   });
 });

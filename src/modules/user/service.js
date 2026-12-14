@@ -10,6 +10,8 @@ export const SESSION_TTL = 60 * 60 * 1000;
 
 const normalizeEmail = (email) => email.trim().toLowerCase();
 
+const DUMMY_HASH = '$2b$10$JI0NsToOKzXrzuGf/CEWQObtQRDpA5rXzufD75H3CBh1ttD9.OLFm';
+
 export class UserService {
   constructor(userRepository, sessionRepository) {
     this.userRepository = userRepository;
@@ -70,8 +72,9 @@ export class UserService {
     const email = normalizeEmail(body.email);
 
     const user = await this.userRepository.findByEmail(email);
-    const ok = user && (await bcrypt.compare(body.password, user.passwordHash));
-    if (!ok) throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid credentials');
+    const ok = await bcrypt.compare(body.password, user?.passwordHash ?? DUMMY_HASH);
+    if (!user || !ok)
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid credentials');
 
     const prevSid = await this.sessionRepository.findByUserId(user.id);
     if (prevSid) {

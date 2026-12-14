@@ -97,4 +97,5 @@ model Task {
   @@index([project_id, status])
   @@index([assignee_id])
   @@index([project_id, assignee_id])
+  @@index([project_id, created_at, id])
 }

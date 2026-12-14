@@ -1,3 +1,5 @@
+import { TaskError } from '../../packages/task-board/src/index.js';
+
 export class AppError extends Error {
   constructor(status, code, message, headers = {}) {
     super(message);
@@ -36,7 +38,7 @@ export function CustomHandler(fastify) {
   });
 
   fastify.setErrorHandler((error, request, reply) => {
-    if (error instanceof AppError) {
+    if (error instanceof AppError || error instanceof TaskError) {
       return reply
         .headers(error.headers)
         .status(error.status)

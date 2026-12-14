@@ -317,3 +317,11 @@ textarea {
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}

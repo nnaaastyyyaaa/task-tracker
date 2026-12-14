@@ -7,6 +7,12 @@ const INDEXES = [
     name: 'Task_project_id_assignee_id_idx',
     sql: 'CREATE INDEX CONCURRENTLY IF NOT EXISTS "Task_project_id_assignee_id_idx" ON "Task" ("project_id", "assignee_id")',
   },
+  {
+    // Keyset pagination of the board: ORDER BY created_at, id and
+    // (created_at, id) > (X, Y) both become an index range scan.
+    name: 'Task_project_id_created_at_id_idx',
+    sql: 'CREATE INDEX CONCURRENTLY IF NOT EXISTS "Task_project_id_created_at_id_idx" ON "Task" ("project_id", "created_at", "id")',
+  },
 ];
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });

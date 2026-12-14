@@ -18,36 +18,55 @@
 
 | Вимога | Що перевірено | Результат | Доказ |
 |---|---|---|---|
-| M-2 | PR із червоним CI (#<номер>): кнопка Merge недоступна | заблоковано |
-| M-1 | `git push origin main` напряму | відхилено|
-| M-3 | PR, гілка якого відстає від `main` (PR #<номер>): GitHub вимагає «Update branch» | merge недоступний до оновлення гілки |
+| M-1 | `git push origin main` напряму | відхилено | `img/directed-push-rejected.png` |
+| M-2 | PR #7, #8, #10, #11, #12 із червоним CI (розділ 1): кнопка Merge недоступна | заблоковано | `img/format-broken.png`, `img/lint-broken.png`, `img/build-broken.png`, `img/commit-name-broken.png`, `img/test-broken.png` |
+| M-3 | PR, гілка якого відстає від `main` (PR #TODO-M3): GitHub вимагає «Update branch» | merge недоступний до оновлення гілки | TODO-M3: скриншот |
 
 ## 3. CD: коміт у `main` розгортається на staging (CD-01…CD-04)
 
 **Staging:** `https://task-tracker-staging-culw.onrender.com/`
 
+| Вимога | Що перевірено | Результат |
+|---|---|---|
+| CD-01 | Мердж PR #17 у `main` запускає workflow CD | коміт `12a2813` у `main` |
+| CD-02 | `build-image` збирає образ і публікує в GHCR з тегом SHA | `ghcr.io/nnaaastyyyaaa/task-tracker:TODO-CD` (повний SHA коміту `12a2813` і номер прогону CD) |
+| CD-03 | `deploy-staging` викликає deploy hook Render з цим образом | крок `Trigger deploy of this exact image` зелений (TODO-CD) |
+| CD-04 | CD опитує `GET /version`, доки SHA не збігся | `curl https://task-tracker-staging-culw.onrender.com/version` повертає `12a2813…`; `/health` повертає `OK` |
+
 ## 4. Blue-green: нова версія не отримує трафік, доки не готова
 
-**Сценарій.** У `docker-entrypoint.sh` додано `exit 1` на початку, тож контейнер нової версії гарантовано не стартує. CI на цій зміні зелений, бо він не запускає entrypoint (PR #<номер>, `img/bg-pr-green.png`).
+**Сценарій.** У `docker-entrypoint.sh` додано `exit 1` на початку, тож контейнер нової версії гарантовано не стартує. CI на цій зміні зелений, бо він не запускає entrypoint (PR #15, `img/bg-pr-green.png`). Цю прогалину закрито пізніше джобом `image` у CI, який збирає образ і запускає його (розділ 6).
 
-| Етап | Що перевірено | Результат |
+| Етап | Що перевірено | Результат | Доказ |
 |---|---|---|---|
-| До змін | `/version` повертає SHA `15b11015874b0a0a622d220351149f6034372c06` | працює |
-| Під час невдалого деплою | Render Events/Logs: деплой `59c014f197ef28575c3c29109e08317636bcb8be` не стартував, попередній деплой лишається Live |  |
-| Під час невдалого деплою | `/version` і `/health` відповідають | `/version` повертає **стару** SHA , `/health` `OK` |
-| CD | Крок очікування завершується помилкою | `staging did not reach 59c014f197ef28575c3c29109e08317636bcb8be in time` | `img/bg-cd-failed.png` |
-| Після відкату | PR #<номер> (`fix: restore container start...`), CD зелений, `/version` повертає SHA коміту відкату | `<фактичний результат>` |
+| До змін | `/version` повертає SHA `15b11015874b0a0a622d220351149f6034372c06` | працює | |
+| Під час невдалого деплою | Render Events/Logs: деплой `59c014f197ef28575c3c29109e08317636bcb8be` не стартував, попередній деплой лишається Live | новий деплой не став Live | TODO-BG: скриншот Render Events |
+| Під час невдалого деплою | `/version` і `/health` відповідають | `/version` повертає **стару** SHA `15b1101…`, `/health` `OK` | |
+| CD | Крок очікування завершується помилкою (прогін 47398305422) | `staging did not reach 59c014f197ef28575c3c29109e08317636bcb8be in time` | `img/bg-cd-failed.png` |
+| Після відкату | PR #16 (`fix: restore container start...`), CD зелений (прогін 47410489193), `/version` повертає SHA коміту відкату | `/version` → `TODO-BG: SHA коміту відкату` | TODO-BG: скриншот прогону |
 
 **Висновок:** поки нова версія не пройшла старт і health check, трафік обслуговувала стара; помилка деплою зупинила CD і не вплинула на доступність staging.
 
 ## 5. Окремі кроки міграцій на staging (A-1, розділ 4 spec)
 
-Скрипти запущено з комп'ютера розробника через зовнішню адресу БД Render з `sslmode=require` (див. ADR-09). Адресу БД не показано на скріншотах.
+Скрипти запущено з комп'ютера розробника через зовнішню адресу БД Render з `sslmode=require` (див. `docs/adr/07-migration-strategy.md`). Адресу БД не показано на скріншотах.
 
 | Крок | Команда | Результат |
 |---|---|---|
-| Оновлення даних | `npm run db:backfill` | `done, inserted <N>` |
-| Індекси, 1-й запуск | `npm run db:indexes` | `Task_project_id_assignee_id_idx: ok (<мс> ms)` |
+| Оновлення даних | `npm run db:backfill` | `done, inserted TODO-SCRIPTS` |
+| Індекси, 1-й запуск | `npm run db:indexes` | `Task_project_id_assignee_id_idx: ok (TODO-SCRIPTS ms)` |
 | Індекси, 2-й запуск | `npm run db:indexes` | `ok`, без помилок (ідемпотентність) |
 
 Доказ: `img/scripts-staging.png`. CI до БД доступу не мав: усі три команди виконано поза GitHub Actions.
+
+**Обмеження.** Ті самі дані й індекс уже є в міграції `20261014192146_align_with_spec` (`INSERT INTO "ProjectMember" … FROM "Project"`, `UPDATE "Task" … assignee_id`, `CREATE INDEX "Task_project_id_assignee_id_idx"`), яка на staging виконалась раніше під час старту контейнера. Тому на staging скрипти нічого нового не зробили, а лише показали, що вони ідемпотентні й запускаються поза CI. Застосовану міграцію не можна змінити (Prisma перевіряє контрольну суму), тож дублювання лишається. Перше справжнє застосування схеми «індекс скриптом, міграція з `IF NOT EXISTS`» — індекс `Task_project_id_created_at_id_idx` у лабораторній 5.
+
+## 6. Запуск образу в CI (після рев'ю)
+
+Зламаний entrypoint (розділ 4) пройшов CI зеленим, бо жоден джоб не збирав і не запускав образ. Додано джоб `image` (`.github/workflows/ci.yml`): він збирає образ з `GIT_SHA` поточного коміту, запускає контейнер проти тимчасового Postgres (entrypoint виконує `prisma migrate deploy`, потім сервер) і чекає до 90 с, доки `/health` відповість, а `/version` поверне той самий SHA. Якщо контейнер завершився або не став здоровим, джоб падає й друкує `docker logs`.
+
+| Перевірка | PR | Результат | Доказ |
+|---|---|---|---|
+| Джоб `image` додано до обов'язкових перевірок правила гілки `main` | — | TODO-IMG | скриншот налаштувань правила |
+| PR з `exit 1` на початку `docker-entrypoint.sh` | #TODO-IMG | джоб `image` червоний, merge заблоковано | TODO-IMG: скриншот |
+

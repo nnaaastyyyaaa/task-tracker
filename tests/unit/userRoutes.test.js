@@ -15,7 +15,6 @@ describe('user routes', () => {
       logout: vi.fn(),
     };
 
-    // Fake auth hook: no Authorization header -> 401, otherwise attaches a session id.
     checkUser = vi.fn(async (request, reply) => {
       if (!request.headers.authorization) {
         return reply.code(401).send({ error: { code: 'UNAUTHORIZED' } });

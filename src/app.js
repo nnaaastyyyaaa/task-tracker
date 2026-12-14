@@ -12,15 +12,12 @@ import userRoutes from './modules/user/userRoutes.js';
 import projectRoutes from './modules/project/projectRoutes.js';
 import taskRoutes from './modules/task/taskRoutes.js';
 
-export function app() {
-  const fastify = Fastify({
-    logger: true,
-  });
+export function app({ logger = false } = {}) {
+  const fastify = Fastify({ logger });
 
   CustomHandler(fastify);
   fastify.register(cookie);
   fastify.register(cors, {
-    // origin: 'http://localhost:3000',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });

@@ -11,14 +11,20 @@ describe('task routes', () => {
   const authHeaders = { authorization: 'Bearer test' };
 
   const routes = [
-    // [method, url, payload, serviceMethod, expected service args, expected status]
-    ['GET', '/projects/10/tasks', undefined, 'listByProject', [user, 10, undefined], 200],
+    [
+      'GET',
+      '/projects/10/tasks',
+      undefined,
+      'listByProject',
+      [user, 10, { assignee: undefined, limit: undefined, cursor: undefined }],
+      200,
+    ],
     [
       'GET',
       '/projects/10/tasks?assignee=me',
       undefined,
       'listByProject',
-      [user, 10, 'me'],
+      [user, 10, { assignee: 'me', limit: undefined, cursor: undefined }],
       200,
     ],
     [
@@ -59,7 +65,9 @@ describe('task routes', () => {
 
   beforeEach(async () => {
     taskService = {
-      listByProject: vi.fn().mockResolvedValue([]),
+      listByProject: vi
+        .fn()
+        .mockResolvedValue({ items: [], nextCursor: null, limit: null }),
       create: vi.fn().mockResolvedValue({ id: 5 }),
       getById: vi.fn().mockResolvedValue({ id: 5 }),
       update: vi.fn().mockResolvedValue({ id: 5 }),
@@ -68,7 +76,6 @@ describe('task routes', () => {
       remove: vi.fn().mockResolvedValue(undefined),
     };
 
-    // Fake auth hook: no Authorization header -> 401, otherwise attaches the user.
     checkUser = vi.fn(async (request, reply) => {
       if (!request.headers.authorization) {
         return reply.code(401).send({ error: { code: 'UNAUTHORIZED' } });

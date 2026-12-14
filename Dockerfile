@@ -13,6 +13,7 @@ RUN npm ci --omit=dev --ignore-scripts \
   && npm rebuild bcrypt \
   && npx prisma generate
 
+COPY packages ./packages
 COPY src ./src
 COPY scripts ./scripts
 COPY docker-entrypoint.sh ./

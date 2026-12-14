@@ -83,7 +83,6 @@ describe('E2E: negative scenario', () => {
     });
     expect(invited.status).toBe(403);
 
-    // Нічого не змінилося
     const board = await lead.client.get(`/projects/${project.id}/tasks`);
 
     expect(board.status).toBe(200);

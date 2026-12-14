@@ -146,6 +146,7 @@ describe('Project members API (integration)', () => {
       const body = response.json();
 
       expect(body.error).toBeUndefined();
+      expect(body.data.map((m) => m.role)).toEqual(['owner', 'member']);
 
       const members = [...body.data].sort((a, b) => a.id - b.id);
 
