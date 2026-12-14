@@ -14,7 +14,7 @@ import taskRoutes from './modules/task/taskRoutes.js';
 
 export function app() {
   const fastify = Fastify({
-    logger: true,
+    logger: false,
   });
 
   CustomHandler(fastify);

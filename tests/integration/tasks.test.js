@@ -302,6 +302,86 @@ describe('Tasks API', () => {
       const data = await response.json();
       expect(data.data.length).toBe(1);
     });
+
+    describe('pagination', () => {
+      let cookie;
+      let ids;
+
+      beforeEach(async () => {
+        cookie = await loginAndGetCookie({
+          email: 'email@gmail.com',
+          password: 'password123',
+        });
+
+        const sameMoment = new Date('2026-10-01T10:00:00.000Z');
+        await prisma.task.createMany({
+          data: Array.from({ length: 5 }, (_, i) => ({
+            project_id: projectId,
+            title: `task ${i}`,
+            assignee_id: assigneeId,
+            created_at: sameMoment,
+          })),
+        });
+        const rows = await prisma.task.findMany({
+          where: { project_id: projectId },
+          orderBy: { id: 'asc' },
+        });
+        ids = rows.map((row) => row.id);
+      });
+
+      const get = (query) =>
+        app.inject({
+          method: 'GET',
+          url: `/projects/${projectId}/tasks${query}`,
+          headers: { cookie },
+        });
+
+      it('walks all tasks page by page without gaps or duplicates', async () => {
+        const seen = [];
+        let query = '?limit=2';
+
+        for (let guard = 0; guard < 10; guard += 1) {
+          const body = (await get(query)).json();
+          expect(body.meta.limit).toBe(2);
+          seen.push(...body.data.map((t) => t.id));
+          if (body.meta.nextCursor === null) break;
+          query = `?limit=2&cursor=${encodeURIComponent(body.meta.nextCursor)}`;
+        }
+
+        expect(seen).toEqual(ids);
+      });
+
+      it('returns a full page and a cursor when more tasks exist', async () => {
+        const body = (await get('?limit=2')).json();
+
+        expect(body.data.map((t) => t.id)).toEqual(ids.slice(0, 2));
+        expect(typeof body.meta.nextCursor).toBe('string');
+      });
+
+      it('has no cursor on the last page', async () => {
+        const body = (await get('?limit=5')).json();
+
+        expect(body.data).toHaveLength(5);
+        expect(body.meta.nextCursor).toBeNull();
+      });
+
+      it('keeps the legacy response (no meta) when no limit is given', async () => {
+        const body = (await get('')).json();
+
+        expect(body.data).toHaveLength(5);
+        expect(body.meta).toBeUndefined();
+      });
+
+      it.each(['?limit=0', '?limit=abc', '?limit=501', '?limit=2&cursor=garbage'])(
+        'rejects %s with 400',
+        async (query) => {
+          const response = await get(query);
+
+          expect(response.statusCode).toBe(400);
+          expect(response.json().error.code).toBe('VALIDATION_ERROR');
+        },
+      );
+    });
   });
 
   describe('GET /tasks/:taskId', () => {

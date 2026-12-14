@@ -31,26 +31,66 @@ describe('TaskController', () => {
   });
 
   describe('listByProject', () => {
-    it('returns the tasks of the project with status 200', async () => {
-      const tasks = [{ id: 5 }];
-      request.params.projectId = '10';
-      taskService.listByProject.mockResolvedValue(tasks);
-
-      await controller.listByProject(request, reply);
-
-      expect(taskService.listByProject).toHaveBeenCalledWith(user, 10, undefined);
-      expect(reply.code).toHaveBeenCalledWith(200);
-      expect(reply.send).toHaveBeenCalledWith({ data: tasks });
+    const page = (overrides = {}) => ({
+      items: [{ id: 5 }],
+      nextCursor: null,
+      limit: null,
+      ...overrides,
     });
 
-    it('passes the assignee query parameter to the service', async () => {
+    beforeEach(() => {
       request.params.projectId = '10';
-      request.query.assignee = 'me';
-      taskService.listByProject.mockResolvedValue([]);
+    });
+
+    it('returns the tasks of the project with status 200 and no meta when unbounded', async () => {
+      taskService.listByProject.mockResolvedValue(page());
 
       await controller.listByProject(request, reply);
 
-      expect(taskService.listByProject).toHaveBeenCalledWith(user, 10, 'me');
+      expect(taskService.listByProject).toHaveBeenCalledWith(user, 10, {
+        assignee: undefined,
+        limit: undefined,
+        cursor: undefined,
+      });
+      expect(reply.code).toHaveBeenCalledWith(200);
+      expect(reply.send).toHaveBeenCalledWith({ data: [{ id: 5 }] });
+    });
+
+    it('passes assignee, limit and cursor query parameters to the service', async () => {
+      request.query = { assignee: 'me', limit: '20', cursor: 'abc' };
+      taskService.listByProject.mockResolvedValue(page());
+
+      await controller.listByProject(request, reply);
+
+      expect(taskService.listByProject).toHaveBeenCalledWith(user, 10, {
+        assignee: 'me',
+        limit: '20',
+        cursor: 'abc',
+      });
+    });
+
+    it('adds pagination meta when a page size was applied', async () => {
+      taskService.listByProject.mockResolvedValue(
+        page({ limit: 20, nextCursor: 'next' }),
+      );
+
+      await controller.listByProject(request, reply);
+
+      expect(reply.send).toHaveBeenCalledWith({
+        data: [{ id: 5 }],
+        meta: { limit: 20, nextCursor: 'next' },
+      });
+    });
+
+    it('reports a null cursor on the last page', async () => {
+      taskService.listByProject.mockResolvedValue(page({ limit: 20 }));
+
+      await controller.listByProject(request, reply);
+
+      expect(reply.send).toHaveBeenCalledWith({
+        data: [{ id: 5 }],
+        meta: { limit: 20, nextCursor: null },
+      });
     });
   });
 

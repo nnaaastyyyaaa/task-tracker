@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { AppError, isTransient, CustomHandler } from '../../src/utils/errorHandler.js';
+import { TaskError } from '../../packages/task-board/src/index.js';
 
 describe('AppError', () => {
   it('return error with status, code and message', () => {
@@ -100,6 +101,28 @@ describe('CustomHandler', () => {
         code: 'NOT_FOUND',
         message: 'Route not found',
       },
+    });
+  });
+
+  it('handle TaskError from the task-board library like AppError', () => {
+    const fastify = createFastifyMock();
+
+    CustomHandler(fastify);
+
+    const errorHandler = fastify.setErrorHandler.mock.calls[0][0];
+    const error = new TaskError(422, 'ASSIGNEE_NOT_MEMBER', 'Not a member');
+    const reply = {
+      headers: vi.fn().mockReturnThis(),
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn().mockReturnThis(),
+    };
+
+    errorHandler(error, {}, reply);
+
+    expect(reply.headers).toHaveBeenCalledWith({});
+    expect(reply.status).toHaveBeenCalledWith(422);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: { code: 'ASSIGNEE_NOT_MEMBER', message: 'Not a member' },
     });
   });
 

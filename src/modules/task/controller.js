@@ -10,12 +10,17 @@ export class TaskController {
   };
 
   listByProject = async (request, reply) => {
-    const tasks = await this.taskService.listByProject(
+    const { assignee, limit, cursor } = request.query;
+    const page = await this.taskService.listByProject(
       request.user,
       parseId(request.params.projectId),
-      request.query.assignee,
+      { assignee, limit, cursor },
     );
-    this.sendResponse(reply, tasks, 200);
+    const body = { data: page.items };
+    if (page.limit !== null) {
+      body.meta = { limit: page.limit, nextCursor: page.nextCursor };
+    }
+    reply.code(200).send(body);
   };
 
   create = async (request, reply) => {

@@ -1,0 +1,1066 @@
+{
+  "metrics": {
+    "server_errors": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "tasks_created": {
+      "values": {
+        "count": 1002,
+        "rate": 4.579843720191879
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_failed{ep:LS-04,size:large}": {
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 394
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 8.129,
+        "p(95)": 23.084799999999987,
+        "p(99)": 66.18932,
+        "max": 165.293,
+        "avg": 6.788711703744727,
+        "min": 0.042,
+        "med": 3.856
+      }
+    },
+    "data_received": {
+      "contains": "data",
+      "values": {
+        "count": 910611800,
+        "rate": 4162135.462836949
+      },
+      "type": "counter"
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "passes": 52842,
+        "fails": 0,
+        "rate": 1
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 117.48140987999997,
+        "max": 168.705875,
+        "avg": 54.13548186371572,
+        "min": 0.076458,
+        "med": 58.3355,
+        "p(90)": 105.7944582,
+        "p(95)": 106.9807998
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0.004,
+        "p(99)": 0.015,
+        "max": 4.382,
+        "avg": 0.00685568605776267,
+        "min": 0,
+        "med": 0.001,
+        "p(90)": 0.003
+      }
+    },
+    "http_req_duration{ep:LS-06}": {
+      "values": {
+        "avg": 5.675579840319365,
+        "min": 1.859,
+        "med": 4.734,
+        "p(90)": 7.2883000000000004,
+        "p(95)": 10.398699999999995,
+        "p(99)": 29.34016,
+        "max": 45.978
+      },
+      "thresholds": {
+        "p(95)<300": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0.013,
+        "p(99)": 0.032,
+        "max": 0.94,
+        "avg": 0.006303661738287364,
+        "min": 0.001,
+        "med": 0.005,
+        "p(90)": 0.009
+      }
+    },
+    "http_reqs{ep:LS-01}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1002,
+        "rate": 4.579843720191879
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_failed{ep:LS-03,size:large}": {
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      },
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 768
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 36185,
+        "rate": 165.390863288566
+      }
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "max": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_reqs{ep:LS-06}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1002,
+        "rate": 4.579843720191879
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{ep:LS-04,size:large}": {
+      "values": {
+        "count": 394,
+        "rate": 1.8008567123309385
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "server_errors{ep:LS-05-race}": {
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count==0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "server_errors{ep:LS-05}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count==0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_connecting": {
+      "values": {
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 4.311,
+        "avg": 0.004809009257979824,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "race_outcome": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 78.19100451229788,
+        "count": 17107
+      }
+    },
+    "http_req_failed{ep:LS-03,size:small}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3196
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{ep:LS-04,size:large}": {
+      "contains": "time",
+      "values": {
+        "max": 49.254,
+        "avg": 5.548738578680205,
+        "min": 1.646,
+        "med": 4.4145,
+        "p(90)": 7.665000000000001,
+        "p(95)": 10.82314999999999,
+        "p(99)": 27.564349999999994
+      },
+      "thresholds": {
+        "p(99)<500": {
+          "ok": true
+        },
+        "p(95)<200": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "http_reqs{ep:LS-05-race}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 17107,
+        "rate": 78.19100451229788
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{ep:LS-02}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 5939,
+        "rate": 27.14540105211534
+      }
+    },
+    "http_req_duration{ep:LS-03,size:large}": {
+      "thresholds": {
+        "p(95)<200": {
+          "ok": true
+        },
+        "p(99)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 19.780446614583326,
+        "min": 5.698,
+        "med": 13.2035,
+        "p(90)": 38.03160000000001,
+        "p(95)": 72.7344,
+        "p(99)": 82.29281999999999,
+        "max": 89.814
+      }
+    },
+    "http_req_failed{ep:LS-02}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 5939
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{ep:LS-03,size:large}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 768,
+        "rate": 3.5102993783506617
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{ep:probe}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1989,
+        "rate": 9.091126905650347
+      }
+    },
+    "server_errors{ep:LS-06}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "count": 0
+      },
+      "thresholds": {
+        "count==0": {
+          "ok": true
+        }
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 0,
+        "min": 0,
+        "max": 16
+      }
+    },
+    "data_sent": {
+      "values": {
+        "count": 7552485,
+        "rate": 34520.160677737884
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "http_req_duration{ep:LS-03,size:small}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 5.817500000000001,
+        "p(95)": 7.020249999999996,
+        "p(99)": 25.567349999999987,
+        "max": 76.303,
+        "avg": 4.7513526282853515,
+        "min": 1.289,
+        "med": 4.282500000000001
+      },
+      "thresholds": {
+        "p(99)<500": {
+          "ok": true
+        },
+        "p(95)<200": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{ep:probe}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.5310769230769224,
+        "min": 0.052,
+        "med": 0.256,
+        "p(90)": 0.519,
+        "p(95)": 0.6773999999999992,
+        "p(99)": 11.853319999999968,
+        "max": 37.628
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 200,
+        "min": 200,
+        "max": 200
+      }
+    },
+    "http_reqs{ep:LS-05}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2977,
+        "rate": 13.606980793424375
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 164.40359158840488,
+        "count": 35969
+      }
+    },
+    "race_outcome{code:200}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 8552,
+        "rate": 39.0886462026756
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{ep:LS-04,size:small}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 25.794639999999987,
+        "max": 40.388,
+        "avg": 4.403226959247645,
+        "min": 1.073,
+        "med": 3.864,
+        "p(90)": 5.2374,
+        "p(95)": 6.614099999999994
+      },
+      "thresholds": {
+        "p(95)<200": {
+          "ok": true
+        },
+        "p(99)<500": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{ep:LS-04,size:small}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1595,
+        "rate": 7.290270193319408
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 8.158400000000004,
+        "p(95)": 23.14979999999996,
+        "p(99)": 66.24764,
+        "max": 165.378,
+        "avg": 6.817248417852683,
+        "min": 0.052,
+        "med": 3.875
+      }
+    },
+    "http_req_failed{ep:LS-01}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 1002
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_failed{ep:LS-06}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "passes": 0,
+        "fails": 1002,
+        "rate": 0
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "fails": 36185,
+        "rate": 0,
+        "passes": 0
+      }
+    },
+    "http_req_duration{ep:LS-05}": {
+      "values": {
+        "p(95)": 8.544399999999998,
+        "p(99)": 33.03931999999998,
+        "max": 65.918,
+        "avg": 5.368648639570041,
+        "min": 1.475,
+        "med": 4.659,
+        "p(90)": 6.5952
+      },
+      "thresholds": {
+        "p(95)<250": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_duration": {
+      "contains": "time",
+      "values": {
+        "p(90)": 8.158400000000004,
+        "p(95)": 23.14979999999996,
+        "p(99)": 66.24764,
+        "max": 165.378,
+        "avg": 6.817248417852683,
+        "min": 0.052,
+        "med": 3.875
+      },
+      "type": "trend"
+    },
+    "http_req_failed{ep:LS-04,size:small}": {
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 1595
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "race_outcome{code:409}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2496,
+        "rate": 11.408472979639651
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_failed{ep:LS-05}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 2977
+      },
+      "thresholds": {
+        "rate<0.001": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{ep:LS-05-race}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 6.718,
+        "p(95)": 9.183799999999996,
+        "p(99)": 27.174419999999976,
+        "max": 67.237,
+        "avg": 4.92921692874263,
+        "min": 0.881,
+        "med": 4.095
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{ep:LS-03,size:small}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 3196,
+        "rate": 14.607964600532181
+      }
+    },
+    "http_req_duration{ep:LS-02}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 4.571199999999999,
+        "p(99)": 25.22885999999999,
+        "max": 54.798,
+        "avg": 3.1523977100521963,
+        "min": 0.708,
+        "med": 2.647,
+        "p(90)": 3.8442
+      },
+      "thresholds": {
+        "p(95)<150": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{ep:LS-01}": {
+      "contains": "time",
+      "values": {
+        "min": 52.145,
+        "med": 62.8775,
+        "p(90)": 69.415,
+        "p(95)": 74.82184999999998,
+        "p(99)": 93.7576,
+        "max": 165.378,
+        "avg": 63.32339920159682
+      },
+      "thresholds": {
+        "p(95)<400": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 0.166,
+        "max": 10.017,
+        "avg": 0.022233052369762658,
+        "min": 0.003,
+        "med": 0.01,
+        "p(90)": 0.028,
+        "p(95)": 0.046
+      }
+    },
+    "race_outcome{code:422}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 6059,
+        "rate": 27.693885329982628
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    }
+  },
+  "setup_data": {
+    "sessions": {
+      "load-user-112@example.com": "41cdf4821df5b67bf9dd010996fa877261fd735e45a75a0590642ce5de4001a5",
+      "load-user-482@example.com": "61d50a2d519d898e9e3f3c3f1688ef79fc822e20c41357491783168d9319c592",
+      "load-user-51@example.com": "d1ff50332584e23e42f4039e3ff03ee764060f27b5cc7f618c5f33adcd08d5f2",
+      "load-user-543@example.com": "c32a3da569eb85dae82d6f778677c076156b2fea4c19135c6642b15c25087306",
+      "load-user-79@example.com": "f86bf565790e923e4b7160ea4f5ba1ae49977498bf260238b1594de1a3771716",
+      "load-user-288@example.com": "77a558e59c7fdb158de3a9a0ef4e322b35a8974564de7e83214c823286e4c2c9",
+      "load-user-453@example.com": "67785502f33a3cead59c4489d8860c65ace112a21a40c03f535e56a1033a3991",
+      "load-user-472@example.com": "8c30c7f1c13709d5492008cb8dd59c9f183d0ad24cab439960f28ec29a25341e",
+      "load-user-62@example.com": "d5693891925d76f12f08453f8cb553d840047a03e66fb89b48a036b40da1291a",
+      "load-user-673@example.com": "a9b6d329ac2c35109bb598e4c25cd3a36ec76b282bd66d1c58583c6ac1f9eb68",
+      "load-user-764@example.com": "0269b7ee396009982f559cbf40130f4f129a63c678f168eaadc35d48472ba163",
+      "load-user-780@example.com": "c90d15d32c1dc165093b879c318914eaf9ff78bc4181278e59238e8b9d521e92",
+      "load-user-85@example.com": "ec6aa98dd10cbd3ab7cafab520ae26de0e1d2996656065ae9134d39af69196ab",
+      "load-user-276@example.com": "c6764fa71dc68c01b2ed0167f4d838412f2b3c1ffbc1eace4f57edcda0c257b3",
+      "load-user-289@example.com": "7bff9e28063b06e04efe442bf32c98addfbec127c73a7a9504f1be3c566f674e",
+      "load-user-446@example.com": "2749bbef05e6df7c09471c05d5563553e2786e29b5e9b7cc88d07f3568ba5757",
+      "load-user-535@example.com": "7853c0113f8cb4219e70a68f6706e6dea29828745f6448a106ebc55e0309aa0b",
+      "load-user-555@example.com": "1f211f85f3489c3ce6e9eea139018c13dabccda288e95ff6feaa1486012ff30f",
+      "load-user-610@example.com": "801c84fd2dec34ce21e6e388478e763781ac6bc0b30eb9f07684a1820cc76c71",
+      "load-user-627@example.com": "03dda64a1862ee5b08e26313e2cbd5ad3d9a17c8a1ce7a28a3edb0738eb7718a",
+      "load-user-687@example.com": "8e9f84da51f2ba44cd25cfc0802e34b7a068be307fcd1713acd8f2e66f586ee2",
+      "load-user-405@example.com": "ca092170b309e92a0bbcd0e66a3ce4916609f4fb9d5118075f369dbabf000bc5",
+      "load-user-519@example.com": "c96d4510350f6b8be8d462ae89f36099062b7fd6a1b5a8eef13deffd85f931b3",
+      "load-user-532@example.com": "7e77ec1e829b4d03fa0697d8c07237bd084ba819c17cb6911c5e026fea1ad208",
+      "load-user-562@example.com": "34deba9de776bbfd3e5e776b07d1dc44fef255e1d75b665c4ddefe48d97fb20d",
+      "load-user-7@example.com": "1581968237bd757631f7c453b7a04f83afa7c2fc31e45aaf3ee88946e3aab433",
+      "load-user-878@example.com": "f70f6c1ad459e7a12c6a1a8b27909c79f44618d17623c9d3602c3e79104f6fe2",
+      "load-user-216@example.com": "576bf41a160334005d679ab66571cbf24445aae8a4019796b425a30f9107ee26",
+      "load-user-362@example.com": "ee02e4a890e9fdbb8ef938d08f553e11e0d996f1f18477b102e891506e508710",
+      "load-user-649@example.com": "1ad10f94fbf10e54039d29843ae6cecd70e2a5d59838f64233b114610baa0021",
+      "load-user-696@example.com": "72dfeb0776cb6db7a7528ca9dfe57e18f222f4d96cba2b29ac1109ebd687ef35",
+      "load-user-747@example.com": "3ee2faa33c248897a3581d04e3a0cc7622b77d4495d85746806a79ad82b242ac",
+      "load-user-822@example.com": "88678b372db7ab0d532dc2a0dc9863ffec97537e89259d73ac818a8a476ae447",
+      "load-user-861@example.com": "4a8f308fc46402c62743a95eca9987875caaf3f5e9b1849e01206697dd384169",
+      "load-user-99@example.com": "ff8e33c9eac9953401138e272b09394e845acffbb38476bb5e53b6c7cb418511",
+      "load-user-298@example.com": "dee7956d97341077405eacba052a56a2b633084e332d3e17c20a4a3546d7a8cc",
+      "load-user-568@example.com": "7e88e1f82f5492a7fa901a6564ce3bbe019f91d08c2aa33c73d5e7e3098ee924",
+      "load-user-60@example.com": "64e4638c6dfde7b4513e2eed7a462d9751d6738443cb7c43d5182948d703b2b3",
+      "load-user-63@example.com": "78bb357db6d90dd6a6f70e8fc998ba35cf7d8719fc5f0d3cc3dcbd3414ff7d4b",
+      "load-user-712@example.com": "6ae7b6e33a2fa97c25c9f2e767725ea3ab88e85a6831599b1c4f6dac3135e7e6",
+      "load-user-759@example.com": "8c830c31d0dd97cca015a24cf895e687210cecd4d635e2b50a390b6d070dacda",
+      "load-user-789@example.com": "012fde71306d48b6543ecd3f0ac831136e91d4193e4c6dcae646a676d3314dda",
+      "load-user-221@example.com": "7e1d237d210d1bb151a004877471431ce693f483bbf1283a27f95efa6a037b50",
+      "load-user-328@example.com": "cad9e5b60d98966783a0d4bc58defa758a0211bce58fa0f8af76c63d5c6d3c36",
+      "load-user-361@example.com": "73198c06c1b4104f5a7795fc240264e702d50f37cdb9b3e54f0f72313dde8cf7",
+      "load-user-388@example.com": "8628593ffd3fcde0ecafc188e410ce174284ec87fc240e57911876ada99d3931",
+      "load-user-401@example.com": "3c8c7fbdadc1b8da97853db281a90b1dd5dfc036e0bc9abac291e764a41e866b",
+      "load-user-688@example.com": "f69271fa626864f89ff39d7ff9ec24ac830a5b31325d91302d7e1b4021e9f2e2",
+      "load-user-751@example.com": "37c28b2902e64bba11c277844d22a39f08c73fbfcd17c2a3e3f873b8fb99021a",
+      "load-user-410@example.com": "c04d42844029cb9ddf5d59fd3db6c9aa5aa730611378c5e56d4ad92c6007c4fd",
+      "load-user-655@example.com": "6f57cbbdfa2ca2e26b4bc82ccfae01cb4c698941135fdf92c50aa92787b53b7c",
+      "load-user-834@example.com": "174c3cb3b02142ca58c2e719d94e40bcbf953b5cd1372a4f134c3ecdfd2af918",
+      "load-user-327@example.com": "f5eebefbdd6b6d12502064a338191938ec22bf8972d64cc35219a64df5d4585e",
+      "load-user-488@example.com": "2bcd658d5081b56387059aed7afad3266477a0431111cdff6602c94a1e11fa17",
+      "load-user-676@example.com": "f3433a6da0c8e0d2758a98b4ce50e857be4ef884d9b5ca55bda7dac1d6eb97bf",
+      "load-user-70@example.com": "4d118d34f7d54bda327c6d387617f4b4571f2c853dfb787ed289e306fdc20fe4",
+      "load-user-9@example.com": "cb0b22b30f1e0dbd2dff80d8c6bb999f4b7e7ea4ae912deacfcc59ba277b9a34",
+      "load-user-222@example.com": "b31c7cfca1a4027c8b883f956e5feb9519c16f7d752051dfe49e23171575a1dd",
+      "load-user-242@example.com": "9565d0c1a1f92cd993af8c3ae2772e7ddde37eff4b4df70463f1a8e7e9dae951",
+      "load-user-399@example.com": "1231feb2fadc01741c9044899263dc9459a72616e60d91dcdb9f238dddd1ecbb",
+      "load-user-431@example.com": "bfde24c61a75a99878d21010baf96a30c7eaba1f9425d60cd5819d80d9dba03c",
+      "load-user-54@example.com": "4d0fa3ae318d0216473e049ad5f6328b082c182c2daee8e5aaeec7337da0531c",
+      "load-user-700@example.com": "a491493efb9eb5d4e094927e502f8edaaee1bf5b516221d3adcbc00dd9972cad",
+      "load-user-743@example.com": "2ba8cffa21907d0cfa8027888487de3ba0ca462c39957966fa1af7448c5c08e4",
+      "load-user-782@example.com": "0b4a578cc4f7be86e7dbf20a0e632ea66116d00fdadc5c69f9988a02622263ec",
+      "load-user-427@example.com": "1f405b5c410cb3dd751e5eb53ebb537293f5bc762cb7a0e6b684cfea52cba341",
+      "load-user-50@example.com": "6c2e957be2c27c5f936db337047605ae645ab00c1143ba6fc49c2d78ee2ce224",
+      "load-user-576@example.com": "73ac0b063fceaa162b955ba0c762a1663127256ae28b6caea9b58730ddeccb3c",
+      "load-user-586@example.com": "a3ba7a11890f5e074b16614ef89adba4c85ce62de949843d534ce0b9cec19edd",
+      "load-user-731@example.com": "e2f8a44449f36b91afa59eda76264ac0e0f978b65b7640e509195fd1beafbdd0",
+      "load-user-815@example.com": "11e038cf533d1440ffa0c571b72053346736c090fbf331db0121b940c1580c4b",
+      "load-user-836@example.com": "b4fbe8bf1c51caeccdc7ff9d3447f040842bdea752a738dafe0cca0445052e78",
+      "load-user-284@example.com": "3727c4341f985dace6265775f944dba822adff81481672ba3c55e17941678387",
+      "load-user-44@example.com": "8ad78e8fae3afc48d2b0fe94e5bac87afbd7901ab02d38f75e3a15dfcc578b7c",
+      "load-user-511@example.com": "b175af09717b850d4e1094eeef4e71613243570011ba4e9e8f0d5948f1174af1",
+      "load-user-528@example.com": "1c1f9747b11f881e57dbc569681b38206cb1542833cac63a8222b9211e8eb8e0",
+      "load-user-651@example.com": "726af0b39e2f0c97d9461ef96500cb04a66a6a4c8e78f6f3f72c9a087273fcf8",
+      "load-user-826@example.com": "7d0e0b88ac16a928596ba36b00d1935e8cd02adcc591d61d4898b8858b836d96",
+      "load-user-840@example.com": "a44958ee68ef1ce2bf8efd271ab13d71ebf731808ab61548cc9406d15d83b3f9",
+      "load-user-88@example.com": "ab13018faa2209cc62c6a69f77777c06be3b9297a5ab683969f78dba486fec4f",
+      "load-user-365@example.com": "847ddcea8cbd7f330dc6343fb454abdca12fcdee145b265736f551a16579e9e6",
+      "load-user-493@example.com": "6f6417da183bb9998cbe87e3364db08940faa11647ddfa322abfa599405662df",
+      "load-user-690@example.com": "091b7b375d203d68f2fbdf44aa0fe702b1e21581d272f1050ada8518c79a3914",
+      "load-user-90@example.com": "3cfaa9dcb2c44795a1d7d3ae3f5b3e73b11d0dc362e19d5d146d9b26d774b23d",
+      "load-user-195@example.com": "bd2c89f76f63b7344e4135f13fd83422cb8633732ccaff41420756d5c22e5bef",
+      "load-user-268@example.com": "2c1ae2f23d6939f01afdfc9fedea536dce60be7cb30e7ec23474c0eaeb577d4f",
+      "load-user-29@example.com": "3fe2f28db763682020ff69b4c659c9dc03b3b659a368ba3013cdf368692b8018",
+      "load-user-434@example.com": "acb380a5e053ae0694924860a44a821476ae89f7da7bbd73eccba88509571471",
+      "load-user-522@example.com": "95f63f7f0cfdc4053f71ecfd923cb8ce456f8542f4ed4f7cebf1e6628ee58cba",
+      "load-user-585@example.com": "417897184d9791ea5105505b4330d1e460c35db9978e8319e4861afb724f8ef8",
+      "load-user-622@example.com": "c3355fc0290299c1772acbf53a87ceba76232218a966c8de8b3f53d292bd9fe3",
+      "load-user-663@example.com": "03e860241a7469dabc2804ebf90dba86e992b0edaf514562da5d09e8d12ec7f1",
+      "load-user-349@example.com": "cee4ab06ff4f41a46dbb47dd37f7e5e9d06090afdb9e19ce12b2d5800384040c",
+      "load-user-367@example.com": "4694c76300d8fed3252ac00cacb46c7271d347adbb123dab5a51a5de4d505858",
+      "load-user-39@example.com": "8d8490feb6afd05fc943bd654f1734f83f3506e3893f302ca03f6049afa038d0",
+      "load-user-664@example.com": "674f4e8f06f5ba0c575c965b1b2803882998561ca5056765aab577ac9d818980",
+      "load-user-665@example.com": "5c5b811175050b01976e3a88f364e710faf17ccb32a16cd8d717409a0acfd897",
+      "load-user-674@example.com": "8aaa5324516f3f7b2bd97ea7e7560ae1d382afc2fad00769c71f7234e4044235",
+      "load-user-675@example.com": "1e0a9668acdad662e872252ffbd0569e9bc140ba886f38c244da00c313438561",
+      "load-user-694@example.com": "bcd40963fe8346adda5514def7645d6caec7ad4500381b62a00ec4db06cc224b",
+      "load-user-186@example.com": "84f67ed1386469ff3529abd1b72e364cca725825017996b2552c3940601dfe48",
+      "load-user-346@example.com": "5559d94a5ba4d3cf03a53071e7384e3905119e7bc047ceee3fe67fa587b48fb7",
+      "load-user-430@example.com": "d39c3e7397b418b4e56eeca4273a32ef96575c8c123cc3833542f587d6bc0040",
+      "load-user-697@example.com": "3c47f2329754c288dbf42ad2a219aa0e952f16a76ce7aad269d08f00b0d7b7a6",
+      "load-user-89@example.com": "78a8f4f10ec8392861c7f185cb4e8b8a7591e60c13435bb03c6060e412000950",
+      "load-user-711@example.com": "a2c04adb152b310e6d7252f896aa8ce301403a21b1f2d7ddaeb61f5647cefd22",
+      "load-user-717@example.com": "69354557eafe969ea9b4a15e1779d676c646809ccd82d6dc9f9c6e50e97c8f71",
+      "load-user-745@example.com": "554f2d650c4f641ba5a711aa25ea5b6b4d4cd3a3d00e07b9a4edef3259f9582d",
+      "load-user-76@example.com": "961a9ea067356ead05e9615a2c78954de0e0a41ee94eb9af0c521a5d72be5c56",
+      "load-user-96@example.com": "2c85da9f5f9051fb5e9ca39a2ddd4709fb8f84be3cb1344a6b60defa609233e0",
+      "load-user-152@example.com": "90876d60753694e83067783353240516899634e21f68bf1911a701705601ec67",
+      "load-user-191@example.com": "4fa83f80382760e81d2314b87a2a7c30e5737b28dad477da8b21d0497e63a28b",
+      "load-user-223@example.com": "6249b3727bd713453f7542987a959a8f2b9ec5969030186f97941e3fb592ac26",
+      "load-user-385@example.com": "0f446700914667b904d12a7563d9660f8dfa91457a5c14cf5dd6a92da8da7a40",
+      "load-user-49@example.com": "48cfeb9fd9e09b43fd22a4848c81ead32eb0875a8e8bc5fd623acc30343589e8",
+      "load-user-550@example.com": "555d77ebd5750945b4581cc2b555f3a27a9ecdb55282dbe089fbc62b717896fa",
+      "load-user-569@example.com": "a036139e7c4b28b9100d97091b020aee7d3f931357b8826721614d659e366dc2",
+      "load-user-667@example.com": "62149429dc7f4abfe9d2c78a0336724ea7b7a5bff26fda21f0149a5e1ab471e9",
+      "load-user-750@example.com": "cb7dcc8e9a0d92f2036d4a995828d825138ed63e24bbce4fef2b7bb4a58443d5",
+      "load-user-763@example.com": "4b3cf506eb541f4b0ee39525b5ca436dfc63e628220f7e75dcc457661f9dabde",
+      "load-user-81@example.com": "2748640b21ced9e8b25bfefdf660a822c83f134a3887db72e2c32ae3e2f4278e",
+      "load-user-876@example.com": "95f0d9e1215f9210a93d104561ae0ffda0460195590d41c6ebc8dd5a2de92382",
+      "load-user-95@example.com": "4bd3699e013ed7e5818569f30e39d6a2d927a4dc482ebab984dfe67660fb9e3d",
+      "load-user-35@example.com": "d704e018a3f35f3ad70b472314b91b0219b8907069178ba83f4c197d417083e4",
+      "load-user-363@example.com": "b581990cb064a944cb0ce7fa402e7fbbb51c95552e14205023b659da0c501495",
+      "load-user-393@example.com": "55cf6f1b9f7bbbcceab24f55f6f6d48c7ce8c40ea791abfe56b892413f5cac11",
+      "load-user-290@example.com": "64d54ac0171d6012702eb1c49eb1bc49585555e86c2a075331f2164f552d6f1d",
+      "load-user-312@example.com": "ff1957b6695e1a28d3ed30ad895ede2955823cd50455807d3d14d1b0e2305bec",
+      "load-user-608@example.com": "dd9c2046098cd83ee8dd7ae7eb93a3f60b6efbb906bc0d4264cb688afcd53d99",
+      "load-user-771@example.com": "587f595898f55a0d52863b3fef18e20ec7478047815252e67cce3e0e6d0c41db",
+      "load-user-797@example.com": "460fa2fac048ea37280e669d2ba04bffadab0f156b61625defb40a1c7fccc357",
+      "load-user-887@example.com": "e19afc4053c88d22e0072fda6894404b8cb2419acdebaac13efab84ef064f306",
+      "load-user-92@example.com": "a17481e7e5026a1966f292ad2a548f0ec8c1fa7672427c9e8d787336158db51d",
+      "load-user-102@example.com": "905d24bf59f4b994f01eaa67af4318987fcd0d2aa14649ea14e0ba3b4fc6245c",
+      "load-user-158@example.com": "1bc86fc75c7d03d0b16b651667f054a13b7f3a9e911268a13619bd5e5903dc2d",
+      "load-user-338@example.com": "a952337a0de1d0336c03a86492dd884b996743daba958b43a601430db04fe178",
+      "load-user-567@example.com": "664c952cb2766504c7c877bf63ee5c0ef6ea5c7953723f7e6754b2134a76b0a0",
+      "load-user-669@example.com": "3c34c1f27d438b9855a2e54feb8e11e800f288ee1523fd463a391cd6e15b51f1",
+      "load-user-732@example.com": "cee13a179bbdf35d12f0a6e247d65b6b5e775505dff88025f3e92396f9b9c5a9",
+      "load-user-761@example.com": "937be819ef6816dbc73430b15122ccb5b0237442293247e3471d6ea3c0d5eb74",
+      "load-user-828@example.com": "29ab6adcc32b7a27b4ac2edaa928635cc57ad8a7803d419c1950da0ee0700ae4",
+      "load-user-408@example.com": "2edbc3d418f7a1ce1577877fe262a01969bd00901022cf3adb46d37dadeba986",
+      "load-user-443@example.com": "60e9fbbd7a331ed041213ca25387677e6c3267fb1e2ba6a7ebaf1ec3d1c35203",
+      "load-user-59@example.com": "d29429da1d61a53519aab9ba4f2e7b1dc7ef9c94ff59681670f83c9a10852d83",
+      "load-user-671@example.com": "875c0c2756b11dfc9c1e33d09b2ddfa8865e04e573fbc60b9a6d2a839eaa243b",
+      "load-user-766@example.com": "230ba553767e56c9dd2150e99bff6d2a55bb2b6aaeede1f22ff1c576a0bab4f5",
+      "load-user-823@example.com": "c478db7b765fc89589d14720ce0a1895eaeb16e081332cef0d57699a319ceda4",
+      "load-user-827@example.com": "23b30ba58cab253d7c6d26bddf8f5d09b6210f3da0607e51b2d6f5066374f0e2",
+      "load-user-86@example.com": "7fcfd229a9052836fa617e56ee8ee11f43795d42ceb1c3dd5dc2cdbfc8634755",
+      "load-user-159@example.com": "5ceb42319bed11644cce2e9d0127ad8379e4cbfc5546b5b22ed189c26ebbb86f",
+      "load-user-205@example.com": "e8539892897d7684e0221ea3140802e1a455ac63858c506f858bc72018b16c2a",
+      "load-user-259@example.com": "33979cc5e1631db75040fc56e0ae90a1e3c62c6baedc6b977ed8e915c8d5c430",
+      "load-user-278@example.com": "12a7db0527766a17498ea68a00f005c2f5bcf5a0f3714ce8963b83d6c7bec8d2",
+      "load-user-803@example.com": "a1ecf003fc6d49d63c2b3767b9e194cecc050660ed037daf3a21541ff7cae46b",
+      "load-user-97@example.com": "90d99f6e43bc116490ce70e30a35bab4d38ea104b8afb4e2b2e8b017c748c1f5",
+      "load-user-381@example.com": "7b5806589bc9e2b5fc4c2d9a838a0c53921663333a309a8cb6076c958f99d7f5",
+      "load-user-514@example.com": "6ad51e967754e2c65ad2620e9a02f4939debf72e3d75cb0c11ee88e3851f94f0",
+      "load-user-599@example.com": "7cc67748c5294eed8669742ad8beb1cb5f6aac6899650427df2023790eb9bfaa",
+      "load-user-620@example.com": "09e9da740d9d9f3bbf7b6c5180d9a9e5f62629719c9f5656f056a56884449ca6",
+      "load-user-707@example.com": "97a9d32d8b726e11284eba8b270bb43a8b77b45a8f9299d7677626e5a936de44",
+      "load-user-739@example.com": "c2ae63b526c5f2de18e24481d00fd8745e211da08da77eee1c11e65db90a7218",
+      "load-user-857@example.com": "2fff0326d27da79e345848e4814fe7b43a5549633d2b8b51b245ce4adc74e0e4",
+      "load-user-866@example.com": "f4060f72e4396bc336823d9f6fc024009226b198a481ea389a2812c32f777796",
+      "load-user-100@example.com": "154f64b6c7bfd0b3ea177ec4e8c836078231f0ee07b3c6349731561d5e57ce9f",
+      "load-user-137@example.com": "8eb1c3967eabd609321ecf982526faecdcbe8a6fd4615199eb6b42a3c01018cf",
+      "load-user-140@example.com": "4d7182b89a9d367452afae67d66268cdfd99eb0138fc1da43a65a0bd86f70092",
+      "load-user-658@example.com": "63006457c2a48e99a2ef3bb683e7bc1ef1c061f51c16e6e8fd7dd60f4975b120",
+      "load-user-74@example.com": "fe630390dcff9e35240c39baccbf7ae6f49ce9df8ee8442e0e52ffeef9033072",
+      "load-user-87@example.com": "7bce286a434b3a34236ac89687bc8ba07dfaca44cfde419e117deb3e23627c33",
+      "load-user-889@example.com": "c8f74a2cc1a8395269b9cd1d79d2e040975e4f872e53a155ba16101b1c7081be",
+      "load-user-215@example.com": "db44c9a69064cd94f4093b547ef2aa5ddc43011f42c4a567ef9024484bad61b7",
+      "load-user-449@example.com": "8197514fcf76cdeb1efec6e9d101e2759776193840fc15f9c16837f7eac4d3d2",
+      "load-user-485@example.com": "c33e4c18d13157afdd888d8fb41535d43240b063e92db4b087468e7612d52124",
+      "load-user-513@example.com": "0a697fbe1fca1fcb6401b2910f07eb38ff54f4afd80bedd563ab26c59f77fc39",
+      "load-user-549@example.com": "bf193ae4a15817de4d6b0397f56f5565e8ae3deff91dad6d1df81479b9fcf78d",
+      "load-user-612@example.com": "597e412872697fab9694fa8f665fca2dfb3abcaec758b8f6bb47e9ddcffd2f08",
+      "load-user-810@example.com": "b96b5fc7edc48fba4ff9159b3316297f7e8129de13ecb2164460d380cbd51378",
+      "load-user-864@example.com": "421cf1a5d7084471caef25915db95fa35477db22f986da834a953cdd51e5ae7f",
+      "load-user-134@example.com": "093e21e2a8f5a7a7b13ffec429138d7e34f8e56a9cc881161c2df31ba2319411",
+      "load-user-180@example.com": "d3319d48bd6e7486e14b01a42aaf620202f994cf26acaae4775a09883e8ca85d",
+      "load-user-397@example.com": "123525978ae8092a76c8e352b82524108a0a75102516b052594317a3ef319d28",
+      "load-user-45@example.com": "78a13876020aee80c2119f19e197adca8bb4b793aaa6df5136ae1a91f25ac196",
+      "load-user-5@example.com": "0ab46fcae85989063da2f2773dbf54ef42780b2dbdcdb29fd83f5341a3cb0d23",
+      "load-user-601@example.com": "c804264aea7271f18911635f2a8988ab1c3c4e5541c043f3984182e87f6d545c",
+      "load-user-752@example.com": "03e6bfb6dfe0ba19330c562cdc59aadc0cee98b6ee58054f304a2cba82e2632c",
+      "load-user-791@example.com": "a5282514957510c30311abe31db346d295cc0f2033eccb65865d9d5e125c3c25",
+      "load-user-155@example.com": "f56e77f986f420a9e27d1c6d00a7ee8f5a2ddc5d7c1678966db28aa03b898b0d",
+      "load-user-23@example.com": "45984501c3ad1d17e4733ded6ee5b076be8d5ab75d6910570a16fdc1709c51a0",
+      "load-user-304@example.com": "3625389cb3647455065ba1960d220c673f31fec005247ec4bcc606eb60dd2625",
+      "load-user-30@example.com": "e98e858b0557d18956929a0c7dbda27b0b6b0cfb90e4e69805c6d686b3e02fc0",
+      "load-user-506@example.com": "40c23795d2147662a0e5d0ce9b79dd7329fc2cfea99adfb327c0d6269fdf1a20",
+      "load-user-685@example.com": "dd5da326ba463255f14ae4205381446d01fbcc92be7dcec6a11e546cb289900e",
+      "load-user-793@example.com": "832b2821b23768ed4a690fc2eab39a9a82ca7beb7958a5d2740b66815f4ebb9f",
+      "load-user-124@example.com": "adc1d23c89835b27533abcb5be4f7f7ea6baaf7e257b3bb6bff5be48b177337b",
+      "load-user-153@example.com": "f688404a7e571380dd11e9e0a777eb93872496ee67613deee2cf26810d84c0f3",
+      "load-user-213@example.com": "297a74c195e33d829a32bdd59932b285a942ca66c3bc1fed504b2c3f8739ce71",
+      "load-user-22@example.com": "9cc58c17c2f7841cffca415c09fdb3225246da7415d9ff123b46068aaa9f511e",
+      "load-user-243@example.com": "fa74937caab107493e6e59467925da8211393b4a6db8b7d34b36aacfa3acf803",
+      "load-user-557@example.com": "acb802d8a5c6904a00a71173077e54bd16c5622832b603c7dc41a4bfc699e331",
+      "load-user-58@example.com": "299fab705b1fe82e904ed3657a9bbcb2d4e6623fe4f12e301aab327842a6bb9a",
+      "load-user-820@example.com": "9c9250af03ea9c8486f3964b6a008167cb55285857de6cbaf7c0e4045b05c34c",
+      "load-user-540@example.com": "3f1a65e32ea8ab707e06c788f7cc384d0ddb1bc44c62eaf92d6ddabe48290c6e",
+      "load-user-347@example.com": "15296191d185d770cde1c1eb56a60ef486f4e78f335afd090056f77a2b697e1a",
+      "load-user-18@example.com": "faf95ef842e2b3826c81c56d0c82e22db0f509cb0b5c98339f4be6b2bbb55f11",
+      "load-user-313@example.com": "863b849934e5dd7b41261324c6d80e0c31a5c9699aa2b62ace6aa775d0eeccee",
+      "load-user-428@example.com": "12fb7663a8e20b5601cdfeb36f27fcb641de70a8e3d3e78993bf981fb25864c7",
+      "load-user-698@example.com": "d0c82acbb2c31913e1bb5c5cf3445485dc5d09c8d3ce7a1a2d3a0cd812dc6a8d",
+      "load-user-740@example.com": "e1f2d823090bc6ecfbe295dc1d6dcb566965498444866143af36f3979ffac77d",
+      "load-user-103@example.com": "5aeccd99d9e3a3b26130cc7e5ae61564c21d73ef74d09559329375755eef12e1",
+      "load-user-104@example.com": "0a5075c1f7288602c0c9c8c28cd7dd3767ed9693305b21780ff6b3d254f22080",
+      "load-user-113@example.com": "33574615efb0774534929e080b91d9583cc8927501b4366230c2d9e3b5a498e1",
+      "load-user-212@example.com": "987560f560f8ec83973efa23e79f09204408223b6d5edfdfbee5bd0cfffebfa7",
+      "load-user-355@example.com": "baf8729938680a226740c424a6b3e8a66e904a3bf83358ef80e27b60b9fb51c6",
+      "load-user-456@example.com": "b1b36b610e2329f31c908384571e2142c87312bdac5f05d79f9c5f555f25746f",
+      "load-user-689@example.com": "cc2457ddce37dbb046282900cd1ad6a03e33c9350327536d694fcf0bd3cff0de",
+      "load-user-801@example.com": "e35f6ddac6abf819414bca2c5bfa80b562d82196af553596d1086a207adf7bd8"
+    }
+  },
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "name": "LS-05 race: no 5xx",
+        "path": "::LS-05 race: no 5xx",
+        "id": "2275fe7b0add80cd5890b130a35dade1",
+        "passes": 17107,
+        "fails": 0
+      },
+      {
+        "path": "::LS-02: 200",
+        "id": "d170d37ef15f1eb774374ac3b78f9319",
+        "passes": 5939,
+        "fails": 0,
+        "name": "LS-02: 200"
+      },
+      {
+        "path": "::LS-02: data array",
+        "id": "818739e6be92ad8feaef1f42da4107e3",
+        "passes": 5939,
+        "fails": 0,
+        "name": "LS-02: data array"
+      },
+      {
+        "name": "LS-03: 200",
+        "path": "::LS-03: 200",
+        "id": "54d051a97a50fb458e057a21aea2b389",
+        "passes": 3964,
+        "fails": 0
+      },
+      {
+        "name": "LS-03: data array",
+        "path": "::LS-03: data array",
+        "id": "bd64aef3d1a7285806d34078d78eb277",
+        "passes": 3964,
+        "fails": 0
+      },
+      {
+        "path": "::LS-05: 200",
+        "id": "44902fc7fdc08e943be8fa9a56fbc9a9",
+        "passes": 2977,
+        "fails": 0,
+        "name": "LS-05: 200"
+      },
+      {
+        "id": "bfae0c11fe37dd7641a87057f55cf610",
+        "passes": 2977,
+        "fails": 0,
+        "name": "LS-05: new status",
+        "path": "::LS-05: new status"
+      },
+      {
+        "name": "probe: 200",
+        "path": "::probe: 200",
+        "id": "35163d9b2881fded6042c6bdf1082872",
+        "passes": 1989,
+        "fails": 0
+      },
+      {
+        "name": "LS-04: 200",
+        "path": "::LS-04: 200",
+        "id": "f8f7a92b0b1744b26b982c79a5c7fe58",
+        "passes": 1989,
+        "fails": 0
+      },
+      {
+        "name": "LS-04: data array",
+        "path": "::LS-04: data array",
+        "id": "53ab5fbd4e75f18622959775a97de82c",
+        "passes": 1989,
+        "fails": 0
+      },
+      {
+        "path": "::LS-06: 201",
+        "id": "813c5f17da205525c6590ab0a1115d7d",
+        "passes": 1002,
+        "fails": 0,
+        "name": "LS-06: 201"
+      },
+      {
+        "name": "LS-06: assignee matches",
+        "path": "::LS-06: assignee matches",
+        "id": "1283ee82d3326737b2259ede9ba08026",
+        "passes": 1002,
+        "fails": 0
+      },
+      {
+        "name": "LS-01: 200",
+        "path": "::LS-01: 200",
+        "id": "0de407c8ec145d4aff4b5dfec3881257",
+        "passes": 1002,
+        "fails": 0
+      },
+      {
+        "name": "LS-01: cookie sid",
+        "path": "::LS-01: cookie sid",
+        "id": "ee765abd8ba3a74bd5a3fdb2381d9fc0",
+        "passes": 1002,
+        "fails": 0
+      }
+    ]
+  },
+  "options": {
+    "summaryTrendStats": ["avg", "min", "med", "p(90)", "p(95)", "p(99)", "max"],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": true,
+    "isStdErrTTY": true,
+    "testRunDurationMs": 218784.758
+  }
+}

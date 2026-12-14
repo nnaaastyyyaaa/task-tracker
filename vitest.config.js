@@ -6,9 +6,13 @@ export default defineConfig(() => {
       coverage: {
         provider: 'v8',
         reporter: ['text', 'html', 'lcov'],
-        include: ['src/modules/**/*.js', 'src/utils/*.js'],
+        include: [
+          'src/modules/**/*.js',
+          'src/utils/*.js',
+          'packages/task-board/src/**/*.js',
+        ],
         thresholds: {
-          'src/modules/task/**': {
+          'packages/task-board/src/**': {
             statements: 100,
             branches: 100,
             functions: 100,

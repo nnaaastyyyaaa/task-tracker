@@ -1,0 +1,19 @@
+{
+  "name": "task-board",
+  "version": "0.1.0",
+  "description": "Task domain logic with explicit ports (TaskStore, ProjectAccess, UserDirectory)",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "types"
+  ]
+}

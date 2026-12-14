@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { TaskService } from '../../src/modules/task/service.js';
+import { TaskService } from '../src/service.js';
+import { decodeCursor, encodeCursor } from '../src/pagination.js';
 
 describe('TaskService', () => {
-  let taskRepository;
-  let projectService;
-  let projectMemberService;
-  let userService;
+  let store;
+  let access;
+  let users;
   let service;
 
   const owner = { id: 1, name: 'Owner', role: 'team_lead' };
@@ -29,32 +29,25 @@ describe('TaskService', () => {
     ...overrides,
   });
 
-  const asRole = (role) =>
-    projectService.getAccess.mockResolvedValue({ exists: true, role });
+  const asRole = (role) => access.getAccess.mockResolvedValue({ exists: true, role });
 
   const projectMissing = () =>
-    projectService.getAccess.mockResolvedValue({ exists: false, role: null });
+    access.getAccess.mockResolvedValue({ exists: false, role: null });
 
   beforeEach(() => {
-    taskRepository = {
+    store = {
       create: vi.fn(),
       findById: vi.fn(),
-      findByProject: vi.fn(),
+      list: vi.fn(),
       update: vi.fn(),
       updateStatus: vi.fn(),
       delete: vi.fn(),
     };
 
-    projectService = { getAccess: vi.fn() };
-    projectMemberService = { isMember: vi.fn() };
-    userService = { findByIds: vi.fn().mockResolvedValue([{ id: 2, name: 'Bob' }]) };
+    access = { getAccess: vi.fn(), isMember: vi.fn() };
+    users = { findByIds: vi.fn().mockResolvedValue([{ id: 2, name: 'Bob' }]) };
 
-    service = new TaskService({
-      taskRepository,
-      projectService,
-      projectMemberService,
-      userService,
-    });
+    service = new TaskService({ store, access, users });
   });
 
   describe('create', () => {
@@ -67,13 +60,13 @@ describe('TaskService', () => {
 
     beforeEach(() => {
       asRole('owner');
-      projectMemberService.isMember.mockResolvedValue(true);
-      taskRepository.create.mockImplementation(async (entity) =>
+      access.isMember.mockResolvedValue(true);
+      store.create.mockImplementation(async (entity) =>
         makeTask({
-          projectId: entity.project_id,
+          projectId: entity.projectId,
           title: entity.title,
           description: entity.description,
-          assigneeId: entity.assignee_id,
+          assigneeId: entity.assigneeId,
           priority: entity.priority,
         }),
       );
@@ -82,16 +75,16 @@ describe('TaskService', () => {
     it('lets the project owner create a task and returns it with the assignee name', async () => {
       const result = await service.create(owner, 10, body);
 
-      expect(projectService.getAccess).toHaveBeenCalledWith(10, 1);
-      expect(projectMemberService.isMember).toHaveBeenCalledWith(10, 2);
-      expect(taskRepository.create).toHaveBeenCalledWith({
-        project_id: 10,
+      expect(access.getAccess).toHaveBeenCalledWith(10, 1);
+      expect(access.isMember).toHaveBeenCalledWith(10, 2);
+      expect(store.create).toHaveBeenCalledWith({
+        projectId: 10,
         title: 'Write tests',
         description: 'Cover everything',
-        assignee_id: 2,
+        assigneeId: 2,
         priority: 'high',
       });
-      expect(userService.findByIds).toHaveBeenCalledWith([2]);
+      expect(users.findByIds).toHaveBeenCalledWith([2]);
       expect(result).toMatchObject({
         projectId: 10,
         title: 'Write tests',
@@ -107,7 +100,7 @@ describe('TaskService', () => {
         assigneeId: 2,
       });
 
-      expect(taskRepository.create).toHaveBeenCalledWith(
+      expect(store.create).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Write tests',
           description: 'Cover everything',
@@ -118,7 +111,7 @@ describe('TaskService', () => {
     it('applies defaults: priority "medium" and empty description', async () => {
       await service.create(owner, 10, { title: 'Write tests', assigneeId: 2 });
 
-      expect(taskRepository.create).toHaveBeenCalledWith(
+      expect(store.create).toHaveBeenCalledWith(
         expect.objectContaining({ priority: 'medium', description: '' }),
       );
     });
@@ -126,9 +119,7 @@ describe('TaskService', () => {
     it.each(['low', 'medium', 'high'])('accepts priority "%s"', async (priority) => {
       await service.create(owner, 10, { title: 'Write tests', assigneeId: 2, priority });
 
-      expect(taskRepository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ priority }),
-      );
+      expect(store.create).toHaveBeenCalledWith(expect.objectContaining({ priority }));
     });
 
     it.each([
@@ -149,7 +140,7 @@ describe('TaskService', () => {
         code: 'PROJECT_NOT_FOUND',
       });
 
-      expect(taskRepository.create).not.toHaveBeenCalled();
+      expect(store.create).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -162,7 +153,7 @@ describe('TaskService', () => {
         status: 403,
       });
 
-      expect(taskRepository.create).not.toHaveBeenCalled();
+      expect(store.create).not.toHaveBeenCalled();
     });
 
     it('rejects an invalid body from a non-owner with 403, not 400', async () => {
@@ -196,23 +187,23 @@ describe('TaskService', () => {
         status: 400,
       });
 
-      expect(projectMemberService.isMember).not.toHaveBeenCalled();
-      expect(taskRepository.create).not.toHaveBeenCalled();
+      expect(access.isMember).not.toHaveBeenCalled();
+      expect(store.create).not.toHaveBeenCalled();
     });
 
     it('rejects an assignee who is not a project member with 422', async () => {
-      projectMemberService.isMember.mockResolvedValue(false);
+      access.isMember.mockResolvedValue(false);
 
       await expect(service.create(owner, 10, body)).rejects.toMatchObject({
         status: 422,
         code: 'ASSIGNEE_NOT_MEMBER',
       });
 
-      expect(taskRepository.create).not.toHaveBeenCalled();
+      expect(store.create).not.toHaveBeenCalled();
     });
 
     it('returns assigneeName null when the assignee cannot be resolved', async () => {
-      userService.findByIds.mockResolvedValue([]);
+      users.findByIds.mockResolvedValue([]);
 
       const result = await service.create(owner, 10, body);
 
@@ -222,11 +213,9 @@ describe('TaskService', () => {
 
   describe('update', () => {
     beforeEach(() => {
-      taskRepository.findById.mockResolvedValue(makeTask());
+      store.findById.mockResolvedValue(makeTask());
       asRole('owner');
-      taskRepository.update.mockImplementation(async (id, fields) =>
-        makeTask({ id, ...fields }),
-      );
+      store.update.mockImplementation(async (id, fields) => makeTask({ id, ...fields }));
     });
 
     it('lets the owner update title, description and priority', async () => {
@@ -236,7 +225,7 @@ describe('TaskService', () => {
         priority: 'high',
       });
 
-      expect(taskRepository.update).toHaveBeenCalledWith(5, {
+      expect(store.update).toHaveBeenCalledWith(5, {
         title: 'New title',
         description: 'New description',
         priority: 'high',
@@ -260,11 +249,11 @@ describe('TaskService', () => {
     ])('updates only the provided field: %s', async (_case, body, expectedFields) => {
       await service.update(owner, 5, body);
 
-      expect(taskRepository.update).toHaveBeenCalledWith(5, expectedFields);
+      expect(store.update).toHaveBeenCalledWith(5, expectedFields);
     });
 
     it('returns 404 for a non-existent task', async () => {
-      taskRepository.findById.mockResolvedValue(null);
+      store.findById.mockResolvedValue(null);
 
       await expect(
         service.update(owner, 999, { title: 'New title' }),
@@ -273,7 +262,7 @@ describe('TaskService', () => {
         code: 'TASK_NOT_FOUND',
       });
 
-      expect(projectService.getAccess).not.toHaveBeenCalled();
+      expect(access.getAccess).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -288,7 +277,7 @@ describe('TaskService', () => {
         status: 403,
       });
 
-      expect(taskRepository.update).not.toHaveBeenCalled();
+      expect(store.update).not.toHaveBeenCalled();
     });
 
     it('rejects an invalid body from a non-owner with 403, not 400', async () => {
@@ -309,65 +298,79 @@ describe('TaskService', () => {
     ])('rejects request with 400: %s', async (_case, body) => {
       await expect(service.update(owner, 5, body)).rejects.toMatchObject({ status: 400 });
 
-      expect(taskRepository.update).not.toHaveBeenCalled();
+      expect(store.update).not.toHaveBeenCalled();
     });
   });
 
   describe('listByProject', () => {
     const tasks = [
-      makeTask({ id: 5, assigneeId: 2 }),
-      makeTask({ id: 6, assigneeId: 4 }),
+      makeTask({ id: 5, assigneeId: 2, createdAt: new Date('2026-10-01T10:00:00.000Z') }),
+      makeTask({ id: 6, assigneeId: 4, createdAt: new Date('2026-10-01T10:00:00.000Z') }),
     ];
+    const lastTask = tasks[1];
 
     beforeEach(() => {
       asRole('owner');
-      taskRepository.findByProject.mockResolvedValue(tasks);
-      userService.findByIds.mockResolvedValue([
+      store.list.mockResolvedValue(tasks);
+      users.findByIds.mockResolvedValue([
         { id: 2, name: 'Bob' },
         { id: 4, name: 'Carol' },
       ]);
     });
 
-    it('returns all tasks of the project when no filter is given', async () => {
-      const result = await service.listByProject(owner, 10);
+    it('returns all tasks of the project when no filter and no limit is given', async () => {
+      const page = await service.listByProject(owner, 10);
 
-      expect(taskRepository.findByProject).toHaveBeenCalledWith(10, undefined);
-      expect(result.map((t) => [t.id, t.assigneeName])).toEqual([
+      expect(store.list).toHaveBeenCalledWith({
+        projectId: 10,
+        assigneeId: undefined,
+        after: undefined,
+        limit: undefined,
+      });
+      expect(page.items.map((t) => [t.id, t.assigneeName])).toEqual([
         [5, 'Bob'],
         [6, 'Carol'],
       ]);
+      expect(page.nextCursor).toBeNull();
+      expect(page.limit).toBeNull();
     });
 
     it('requests every assignee only once when resolving names', async () => {
-      taskRepository.findByProject.mockResolvedValue([
+      store.list.mockResolvedValue([
         makeTask({ id: 5, assigneeId: 2 }),
         makeTask({ id: 6, assigneeId: 2 }),
       ]);
 
       await service.listByProject(owner, 10);
 
-      expect(userService.findByIds).toHaveBeenCalledWith([2]);
+      expect(users.findByIds).toHaveBeenCalledWith([2]);
     });
 
     it('returns only the tasks of the current user for assignee=me', async () => {
       asRole('member');
 
-      await service.listByProject(assignee, 10, 'me');
+      await service.listByProject(assignee, 10, { assignee: 'me' });
 
-      expect(taskRepository.findByProject).toHaveBeenCalledWith(10, 2);
+      expect(store.list).toHaveBeenCalledWith(expect.objectContaining({ assigneeId: 2 }));
     });
 
     it('lets a regular project member see the board', async () => {
       asRole('member');
 
-      await expect(service.listByProject(assignee, 10)).resolves.toHaveLength(2);
+      const page = await service.listByProject(assignee, 10);
+
+      expect(page.items).toHaveLength(2);
     });
 
-    it('returns an empty list for a project without tasks', async () => {
-      taskRepository.findByProject.mockResolvedValue([]);
-      userService.findByIds.mockResolvedValue([]);
+    it('returns an empty page without asking the directory for names', async () => {
+      store.list.mockResolvedValue([]);
 
-      await expect(service.listByProject(owner, 10)).resolves.toEqual([]);
+      await expect(service.listByProject(owner, 10)).resolves.toEqual({
+        items: [],
+        nextCursor: null,
+        limit: null,
+      });
+      expect(users.findByIds).not.toHaveBeenCalled();
     });
 
     it('returns 404 for a non-existent project', async () => {
@@ -377,7 +380,7 @@ describe('TaskService', () => {
         status: 404,
       });
 
-      expect(taskRepository.findByProject).not.toHaveBeenCalled();
+      expect(store.list).not.toHaveBeenCalled();
     });
 
     it('returns 403 for a user outside the project', async () => {
@@ -387,44 +390,180 @@ describe('TaskService', () => {
         status: 403,
       });
 
-      expect(taskRepository.findByProject).not.toHaveBeenCalled();
+      expect(store.list).not.toHaveBeenCalled();
     });
 
-    it('checks access before validating the filter (403 before 400)', async () => {
+    it('checks access before validating parameters (403 before 400)', async () => {
       asRole(null);
 
-      await expect(service.listByProject(outsider, 10, 'all')).rejects.toMatchObject({
-        status: 403,
-      });
+      await expect(
+        service.listByProject(outsider, 10, { assignee: 'all', limit: '0' }),
+      ).rejects.toMatchObject({ status: 403 });
     });
 
     it.each(['all', '', 'ME', '2', 'someone'])(
       'rejects assignee filter "%s" with 400',
       async (assigneeFilter) => {
         await expect(
-          service.listByProject(owner, 10, assigneeFilter),
+          service.listByProject(owner, 10, { assignee: assigneeFilter }),
+        ).rejects.toMatchObject({ status: 400 });
+
+        expect(store.list).not.toHaveBeenCalled();
+      },
+    );
+
+    describe('pagination', () => {
+      const rows = (n) => Array.from({ length: n }, (_, i) => makeTask({ id: i + 1 }));
+
+      it('asks the store for one extra row and trims it from the page', async () => {
+        store.list.mockResolvedValue(rows(3));
+
+        const page = await service.listByProject(owner, 10, { limit: '2' });
+
+        expect(store.list).toHaveBeenCalledWith(expect.objectContaining({ limit: 3 }));
+        expect(page.items.map((t) => t.id)).toEqual([1, 2]);
+        expect(page.limit).toBe(2);
+      });
+
+      it('returns a cursor pointing at the last item of the page when more exist', async () => {
+        store.list.mockResolvedValue(rows(3));
+
+        const { nextCursor } = await service.listByProject(owner, 10, { limit: 2 });
+
+        expect(decodeCursor(nextCursor)).toEqual({ createdAt, id: 2 });
+      });
+
+      it('returns no cursor on the last page (exactly `limit` rows)', async () => {
+        store.list.mockResolvedValue(rows(2));
+
+        const page = await service.listByProject(owner, 10, { limit: 2 });
+
+        expect(page.items).toHaveLength(2);
+        expect(page.nextCursor).toBeNull();
+      });
+
+      it('passes the decoded cursor to the store as `after`', async () => {
+        store.list.mockResolvedValue([]);
+        const cursor = encodeCursor(lastTask);
+
+        await service.listByProject(owner, 10, { limit: 2, cursor });
+
+        expect(store.list).toHaveBeenCalledWith(
+          expect.objectContaining({
+            after: { createdAt: lastTask.createdAt, id: 6 },
+          }),
+        );
+      });
+
+      it('keeps the assignee filter while paging', async () => {
+        asRole('member');
+        store.list.mockResolvedValue([]);
+
+        await service.listByProject(assignee, 10, {
+          assignee: 'me',
+          limit: 5,
+          cursor: encodeCursor(lastTask),
+        });
+
+        expect(store.list).toHaveBeenCalledWith(
+          expect.objectContaining({ assigneeId: 2, limit: 6 }),
+        );
+      });
+
+      it('uses defaultLimit when the caller gives no limit', async () => {
+        service = new TaskService({ store, access, users, defaultLimit: 1 });
+        store.list.mockResolvedValue(rows(2));
+
+        const page = await service.listByProject(owner, 10);
+
+        expect(store.list).toHaveBeenCalledWith(expect.objectContaining({ limit: 2 }));
+        expect(page.items).toHaveLength(1);
+        expect(page.limit).toBe(1);
+        expect(page.nextCursor).not.toBeNull();
+      });
+
+      it('lets an explicit limit override defaultLimit', async () => {
+        service = new TaskService({ store, access, users, defaultLimit: 1 });
+        store.list.mockResolvedValue([]);
+
+        await service.listByProject(owner, 10, { limit: 4 });
+
+        expect(store.list).toHaveBeenCalledWith(expect.objectContaining({ limit: 5 }));
+      });
+
+      it('accepts limit equal to maxLimit and rejects maxLimit + 1', async () => {
+        service = new TaskService({ store, access, users, maxLimit: 10 });
+        store.list.mockResolvedValue([]);
+
+        await expect(
+          service.listByProject(owner, 10, { limit: 10 }),
+        ).resolves.toBeDefined();
+        await expect(
+          service.listByProject(owner, 10, { limit: 11 }),
+        ).rejects.toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
+      });
+
+      it.each([
+        '0',
+        '-1',
+        '1.5',
+        'abc',
+        '',
+        ' 5',
+        '5 ',
+        '1e2',
+        0,
+        1.5,
+        NaN,
+        null,
+        [],
+        {},
+      ])('rejects limit %j with 400', async (limit) => {
+        await expect(service.listByProject(owner, 10, { limit })).rejects.toMatchObject({
+          status: 400,
+          code: 'VALIDATION_ERROR',
+        });
+        expect(store.list).not.toHaveBeenCalled();
+      });
+
+      it.each(['', 'not-a-cursor', 123, null, {}, ['a']])(
+        'rejects cursor %j with 400',
+        async (cursor) => {
+          await expect(
+            service.listByProject(owner, 10, { limit: 2, cursor }),
+          ).rejects.toMatchObject({ status: 400, code: 'VALIDATION_ERROR' });
+          expect(store.list).not.toHaveBeenCalled();
+        },
+      );
+
+      it('uses the default maxLimit of 500', async () => {
+        store.list.mockResolvedValue([]);
+
+        await expect(
+          service.listByProject(owner, 10, { limit: 500 }),
+        ).resolves.toBeDefined();
+        await expect(
+          service.listByProject(owner, 10, { limit: 501 }),
         ).rejects.toMatchObject({
           status: 400,
         });
-
-        expect(taskRepository.findByProject).not.toHaveBeenCalled();
-      },
-    );
+      });
+    });
   });
 
   describe('getById', () => {
     it('returns the task with the assignee name for a project member', async () => {
-      taskRepository.findById.mockResolvedValue(makeTask());
+      store.findById.mockResolvedValue(makeTask());
       asRole('member');
 
       const result = await service.getById(assignee, 5);
 
-      expect(projectService.getAccess).toHaveBeenCalledWith(10, 2);
+      expect(access.getAccess).toHaveBeenCalledWith(10, 2);
       expect(result).toMatchObject({ id: 5, assigneeName: 'Bob' });
     });
 
     it('returns 404 for a non-existent task', async () => {
-      taskRepository.findById.mockResolvedValue(null);
+      store.findById.mockResolvedValue(null);
 
       await expect(service.getById(owner, 999)).rejects.toMatchObject({
         status: 404,
@@ -433,7 +572,7 @@ describe('TaskService', () => {
     });
 
     it('returns 403 for a user outside the project', async () => {
-      taskRepository.findById.mockResolvedValue(makeTask());
+      store.findById.mockResolvedValue(makeTask());
       asRole(null);
 
       await expect(service.getById(outsider, 5)).rejects.toMatchObject({ status: 403 });
@@ -442,9 +581,9 @@ describe('TaskService', () => {
 
   describe('changeStatus', () => {
     beforeEach(() => {
-      taskRepository.findById.mockResolvedValue(makeTask({ status: 'todo' }));
+      store.findById.mockResolvedValue(makeTask({ status: 'todo' }));
       asRole('owner');
-      taskRepository.updateStatus.mockImplementation(async (id, _from, to) =>
+      store.updateStatus.mockImplementation(async (id, _from, to) =>
         makeTask({ id, status: to }),
       );
     });
@@ -452,7 +591,7 @@ describe('TaskService', () => {
     it('lets the owner change the status', async () => {
       const result = await service.changeStatus(owner, 5, { status: 'in_progress' });
 
-      expect(taskRepository.updateStatus).toHaveBeenCalledWith(5, 'todo', 'in_progress');
+      expect(store.updateStatus).toHaveBeenCalledWith(5, 'todo', 'in_progress');
       expect(result).toMatchObject({ status: 'in_progress', assigneeName: 'Bob' });
     });
 
@@ -471,7 +610,7 @@ describe('TaskService', () => {
         service.changeStatus(otherMember, 5, { status: 'in_progress' }),
       ).rejects.toMatchObject({ status: 403 });
 
-      expect(taskRepository.updateStatus).not.toHaveBeenCalled();
+      expect(store.updateStatus).not.toHaveBeenCalled();
     });
 
     it('forbids a user outside the project from changing the status (403)', async () => {
@@ -483,7 +622,7 @@ describe('TaskService', () => {
     });
 
     it('returns 404 for a non-existent task', async () => {
-      taskRepository.findById.mockResolvedValue(null);
+      store.findById.mockResolvedValue(null);
 
       await expect(
         service.changeStatus(owner, 999, { status: 'in_progress' }),
@@ -511,11 +650,11 @@ describe('TaskService', () => {
         status: 400,
       });
 
-      expect(taskRepository.updateStatus).not.toHaveBeenCalled();
+      expect(store.updateStatus).not.toHaveBeenCalled();
     });
 
     it('returns 409 when the status was changed concurrently', async () => {
-      taskRepository.updateStatus.mockResolvedValue(null);
+      store.updateStatus.mockResolvedValue(null);
 
       await expect(
         service.changeStatus(owner, 5, { status: 'in_progress' }),
@@ -539,17 +678,17 @@ describe('TaskService', () => {
       );
 
       it.each(pairs)('%s -> %s (%s)', async (from, to, kind) => {
-        taskRepository.findById.mockResolvedValue(makeTask({ status: from }));
+        store.findById.mockResolvedValue(makeTask({ status: from }));
 
         if (kind === 'same') {
           const result = await service.changeStatus(owner, 5, { status: to });
 
           expect(result.status).toBe(from);
-          expect(taskRepository.updateStatus).not.toHaveBeenCalled();
+          expect(store.updateStatus).not.toHaveBeenCalled();
         } else if (kind === 'adjacent') {
           const result = await service.changeStatus(owner, 5, { status: to });
 
-          expect(taskRepository.updateStatus).toHaveBeenCalledWith(5, from, to);
+          expect(store.updateStatus).toHaveBeenCalledWith(5, from, to);
           expect(result.status).toBe(to);
         } else {
           await expect(
@@ -559,7 +698,7 @@ describe('TaskService', () => {
             code: 'INVALID_STATUS_TRANSITION',
           });
 
-          expect(taskRepository.updateStatus).not.toHaveBeenCalled();
+          expect(store.updateStatus).not.toHaveBeenCalled();
         }
       });
     });
@@ -567,25 +706,25 @@ describe('TaskService', () => {
 
   describe('changeAssignee', () => {
     beforeEach(() => {
-      taskRepository.findById.mockResolvedValue(makeTask({ assigneeId: 2 }));
+      store.findById.mockResolvedValue(makeTask({ assigneeId: 2 }));
       asRole('owner');
-      projectMemberService.isMember.mockResolvedValue(true);
-      taskRepository.update.mockImplementation(async (id, fields) =>
-        makeTask({ id, assigneeId: fields.assignee_id }),
+      access.isMember.mockResolvedValue(true);
+      store.update.mockImplementation(async (id, fields) =>
+        makeTask({ id, assigneeId: fields.assigneeId }),
       );
-      userService.findByIds.mockResolvedValue([{ id: 4, name: 'Carol' }]);
+      users.findByIds.mockResolvedValue([{ id: 4, name: 'Carol' }]);
     });
 
     it('lets the owner assign another project member', async () => {
       const result = await service.changeAssignee(owner, 5, { assigneeId: 4 });
 
-      expect(projectMemberService.isMember).toHaveBeenCalledWith(10, 4);
-      expect(taskRepository.update).toHaveBeenCalledWith(5, { assignee_id: 4 });
+      expect(access.isMember).toHaveBeenCalledWith(10, 4);
+      expect(store.update).toHaveBeenCalledWith(5, { assigneeId: 4 });
       expect(result).toMatchObject({ assigneeId: 4, assigneeName: 'Carol' });
     });
 
     it('rejects an assignee who is not a project member with 422', async () => {
-      projectMemberService.isMember.mockResolvedValue(false);
+      access.isMember.mockResolvedValue(false);
 
       await expect(
         service.changeAssignee(owner, 5, { assigneeId: 99 }),
@@ -594,11 +733,11 @@ describe('TaskService', () => {
         code: 'ASSIGNEE_NOT_MEMBER',
       });
 
-      expect(taskRepository.update).not.toHaveBeenCalled();
+      expect(store.update).not.toHaveBeenCalled();
     });
 
     it('returns 404 for a non-existent task', async () => {
-      taskRepository.findById.mockResolvedValue(null);
+      store.findById.mockResolvedValue(null);
 
       await expect(
         service.changeAssignee(owner, 999, { assigneeId: 4 }),
@@ -619,7 +758,7 @@ describe('TaskService', () => {
         status: 403,
       });
 
-      expect(taskRepository.update).not.toHaveBeenCalled();
+      expect(store.update).not.toHaveBeenCalled();
     });
 
     it('checks permissions before validating the body (403 before 400)', async () => {
@@ -641,29 +780,29 @@ describe('TaskService', () => {
         status: 400,
       });
 
-      expect(projectMemberService.isMember).not.toHaveBeenCalled();
-      expect(taskRepository.update).not.toHaveBeenCalled();
+      expect(access.isMember).not.toHaveBeenCalled();
+      expect(store.update).not.toHaveBeenCalled();
     });
   });
 
   describe('remove', () => {
     beforeEach(() => {
-      taskRepository.findById.mockResolvedValue(makeTask());
+      store.findById.mockResolvedValue(makeTask());
       asRole('owner');
     });
 
     it('lets the owner delete the task', async () => {
       await expect(service.remove(owner, 5)).resolves.toBeUndefined();
 
-      expect(taskRepository.delete).toHaveBeenCalledWith(5);
+      expect(store.delete).toHaveBeenCalledWith(5);
     });
 
     it('returns 404 for a non-existent task', async () => {
-      taskRepository.findById.mockResolvedValue(null);
+      store.findById.mockResolvedValue(null);
 
       await expect(service.remove(owner, 999)).rejects.toMatchObject({ status: 404 });
 
-      expect(taskRepository.delete).not.toHaveBeenCalled();
+      expect(store.delete).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -674,7 +813,7 @@ describe('TaskService', () => {
 
       await expect(service.remove(assignee, 5)).rejects.toMatchObject({ status: 403 });
 
-      expect(taskRepository.delete).not.toHaveBeenCalled();
+      expect(store.delete).not.toHaveBeenCalled();
     });
   });
 });

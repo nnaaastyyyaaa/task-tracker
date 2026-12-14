@@ -1,5 +1,6 @@
 import { app } from '../src/app.js';
 import { userService } from './container/user.js';
+process.on('SIGINT', () => process.exit(0));
 const CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
 const fastify = app();
 
