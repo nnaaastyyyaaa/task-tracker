@@ -4,7 +4,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 
 export default defineConfig([
-  globalIgnores(['.stryker-tmp/**', 'reports/**']),
+  globalIgnores(['.stryker-tmp/**', 'reports/**', 'coverage/**', 'frontend/dist/**']),
   {
     files: ['**/*.js'],
     plugins: {

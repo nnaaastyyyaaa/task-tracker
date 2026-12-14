@@ -88,7 +88,7 @@ export class TaskService {
     const priority = fields.priority === undefined ? 'medium' : fields.priority;
 
     if (!PRIORITIES.includes(/** @type {TaskPriority} */ (priority))) {
-      throw badRequest('priority: LOW, MEDIUM or HIGH');
+      throw badRequest('priority: low, medium or high');
     }
 
     const assigneeId = checkId(fields.assigneeId, 'assigneeId');
@@ -123,7 +123,7 @@ export class TaskService {
     }
     if (input.priority !== undefined) {
       if (!PRIORITIES.includes(/** @type {TaskPriority} */ (input.priority))) {
-        throw badRequest('priority: LOW, MEDIUM or HIGH');
+        throw badRequest('priority: low, medium or high');
       }
       patch.priority = /** @type {TaskPriority} */ (input.priority);
     }

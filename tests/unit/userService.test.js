@@ -191,8 +191,9 @@ describe('UserService', () => {
   });
 
   describe('login', () => {
-    it('rejects unknown email with 401 and does not compare passwords', async () => {
+    it('rejects unknown email with 401 after the same bcrypt work as a wrong password', async () => {
       userRepository.findByEmail.mockResolvedValue(null);
+      bcrypt.compare.mockResolvedValue(false);
 
       await expect(
         service.login({ email: 'unknown@example.com', password: 'password123' }),
@@ -202,7 +203,21 @@ describe('UserService', () => {
         message: 'Invalid credentials',
       });
 
-      expect(bcrypt.compare).not.toHaveBeenCalled();
+      expect(bcrypt.compare).toHaveBeenCalledTimes(1);
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'password123',
+        expect.stringMatching(/^\$2b\$10\$/),
+      );
+      expect(sessionRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects unknown email even if the dummy hash comparison succeeded', async () => {
+      userRepository.findByEmail.mockResolvedValue(null);
+      bcrypt.compare.mockResolvedValue(true);
+
+      await expect(
+        service.login({ email: 'unknown@example.com', password: 'password123' }),
+      ).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' });
       expect(sessionRepository.create).not.toHaveBeenCalled();
     });
 

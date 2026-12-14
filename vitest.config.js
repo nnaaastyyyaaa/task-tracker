@@ -1,8 +1,9 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig(() => {
   return {
     test: {
+      exclude: [...configDefaults.exclude, '**/.stryker-tmp/**'],
       coverage: {
         provider: 'v8',
         reporter: ['text', 'html', 'lcov'],

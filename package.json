@@ -14,7 +14,7 @@
   "license": "MIT",
   "author": "Anastasiia Andriienko",
   "type": "module",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
     "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
     "lint": "eslint . --ext .js",
@@ -41,7 +41,7 @@
     "load:smoke": "npm run load:fixtures && k6 run -e DURATION=30s -e RAMP=5s -e RATE_SCALE=0.2 scripts/load.js",
     "load:stress": "npm run load:fixtures && k6 run -e RATE_SCALE=3 -e DURATION=5m scripts/load.js",
     "db:test:up": "docker compose up -d db_test --wait",
-    "db:test:down": "docker compose db_test down",
+    "db:test:down": "docker compose stop db_test",
     "postinstall": "prisma generate",
     "app:start": "npm install && npm run db:up && npm run db:migrate && npm run check && npm start",
     "test:unit": "vitest run tests/unit packages/task-board",

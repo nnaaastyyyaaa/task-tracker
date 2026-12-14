@@ -1,4 +1,7 @@
 *.yml
 *.md
 results/
-profiles/
+profiles/.stryker-tmp/
+coverage/
+reports/
+frontend/dist/

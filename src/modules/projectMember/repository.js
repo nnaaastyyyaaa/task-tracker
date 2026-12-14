@@ -32,6 +32,7 @@ export class ProjectMemberRepository {
       this.prisma.projectMember.findMany({
         where: { project_id: projectId },
         include: { user: { select: { id: true, name: true, email: true } } },
+        orderBy: [{ role: 'asc' }, { user_id: 'asc' }],
       }),
     );
     return rows.map((row) => ProjectMember.fromEntity(row));
