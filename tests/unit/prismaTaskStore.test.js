@@ -37,6 +37,7 @@ describe('PrismaTaskStore', () => {
 
   beforeEach(() => {
     prisma = {
+      $queryRaw: vi.fn(),
       task: {
         create: vi.fn(),
         findUnique: vi.fn(),
@@ -147,27 +148,59 @@ describe('PrismaTaskStore', () => {
       });
     });
 
-    it('adds a keyset condition on (created_at, id) for `after`', async () => {
-      prisma.task.findMany.mockResolvedValue([]);
+    describe('after a cursor (raw SQL with a row comparison)', () => {
+      const after = { createdAt, id: 5 };
+      const sqlOf = () => prisma.$queryRaw.mock.calls[0][0];
+      const flat = (sql) => sql.text.replace(/\s+/g, ' ');
 
-      await store.list({
-        projectId: 10,
-        assigneeId: 2,
-        after: { createdAt, id: 5 },
-        limit: 3,
+      it('compares (created_at, id) as a row so Postgres can use the index', async () => {
+        prisma.$queryRaw.mockResolvedValue([row]);
+
+        const result = await store.list({
+          projectId: 10,
+          assigneeId: 2,
+          after,
+          limit: 3,
+        });
+
+        const sql = sqlOf();
+        expect(flat(sql)).toContain('WHERE project_id = $1 AND assignee_id = $2');
+        expect(flat(sql)).toContain(
+          'AND (created_at, id) > ($3::timestamp(3), $4::int) ORDER BY created_at, id LIMIT $5',
+        );
+        expect(sql.values).toEqual([10, 2, '2026-10-01T10:00:00.000Z', 5, 3]);
+        expect(prisma.task.findMany).not.toHaveBeenCalled();
+        expect(result).toEqual([mapped]);
       });
 
-      expect(prisma.task.findMany).toHaveBeenCalledWith({
-        where: {
-          project_id: 10,
-          assignee_id: 2,
-          OR: [
-            { created_at: { gt: createdAt } },
-            { created_at: createdAt, id: { gt: 5 } },
-          ],
-        },
-        orderBy: ORDER,
-        take: 3,
+      it('has no OR in the keyset condition', async () => {
+        prisma.$queryRaw.mockResolvedValue([]);
+
+        await store.list({ projectId: 10, after, limit: 3 });
+
+        expect(sqlOf().text).not.toMatch(/\bOR\b/i);
+      });
+
+      it('omits the assignee filter and the LIMIT when they are not given', async () => {
+        prisma.$queryRaw.mockResolvedValue([]);
+
+        await store.list({ projectId: 10, after });
+
+        const sql = sqlOf();
+        expect(sql.text).not.toContain('assignee_id =');
+        expect(sql.text).not.toContain('LIMIT');
+        expect(sql.values).toEqual([10, '2026-10-01T10:00:00.000Z', 5]);
+      });
+
+      it('retries a transient error and maps the rows', async () => {
+        prisma.$queryRaw
+          .mockRejectedValueOnce(prismaError('P1001'))
+          .mockResolvedValueOnce([row]);
+
+        await expect(store.list({ projectId: 10, after, limit: 3 })).resolves.toEqual([
+          mapped,
+        ]);
+        expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
       });
     });
 
@@ -196,7 +229,7 @@ describe('PrismaTaskStore', () => {
 
       await expect(store.update(999, { title: 'x' })).rejects.toMatchObject({
         status: 404,
-        code: 'NOT_FOUND',
+        code: 'TASK_NOT_FOUND',
       });
     });
 

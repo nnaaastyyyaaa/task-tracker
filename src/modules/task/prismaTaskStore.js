@@ -1,8 +1,12 @@
+import pkg from '@prisma/client';
 import { TaskError } from '../../../packages/task-board/src/index.js';
 import { withRetry } from '../../utils/retry.js';
 
+const { Prisma } = pkg;
+
 const notMember = () =>
   new TaskError(422, 'ASSIGNEE_NOT_MEMBER', 'Assignee is not a member of the project');
+const taskNotFound = () => new TaskError(404, 'TASK_NOT_FOUND', 'Task not found');
 
 const ORDER = [{ created_at: 'asc' }, { id: 'asc' }];
 
@@ -28,7 +32,17 @@ const toRow = (fields) => {
   return row;
 };
 
-/** Prisma implementation of the `TaskStore` port of the task-board library. */
+const pageAfterSql = ({ projectId, assigneeId, after, limit }) => Prisma.sql`
+  SELECT id, project_id, title, description, assignee_id,
+         priority::text AS priority, status::text AS status,
+         created_at, updated_at
+  FROM "Task"
+  WHERE project_id = ${projectId}
+    ${assigneeId === undefined ? Prisma.empty : Prisma.sql`AND assignee_id = ${assigneeId}`}
+    AND (created_at, id) > (${after.createdAt.toISOString()}::timestamp(3), ${after.id}::int)
+  ORDER BY created_at, id
+  ${limit === undefined ? Prisma.empty : Prisma.sql`LIMIT ${limit}`}`;
+
 export class PrismaTaskStore {
   constructor(prisma) {
     this.prisma = prisma;
@@ -48,15 +62,15 @@ export class PrismaTaskStore {
     return row ? toTask(row) : null;
   }
 
-  async list({ projectId, assigneeId, after, limit }) {
+  async list(query) {
+    if (query.after) {
+      const rows = await withRetry(() => this.prisma.$queryRaw(pageAfterSql(query)));
+      return rows.map(toTask);
+    }
+
+    const { projectId, assigneeId, limit } = query;
     const where = { project_id: projectId };
     if (assigneeId !== undefined) where.assignee_id = assigneeId;
-    if (after) {
-      where.OR = [
-        { created_at: { gt: after.createdAt } },
-        { created_at: after.createdAt, id: { gt: after.id } },
-      ];
-    }
     const args = { where, orderBy: ORDER };
     if (limit !== undefined) args.take = limit;
 
@@ -66,10 +80,13 @@ export class PrismaTaskStore {
 
   async update(id, patch) {
     try {
-      const row = await this.prisma.task.update({ where: { id }, data: toRow(patch) });
+      const row = await this.prisma.task.update({
+        where: { id },
+        data: toRow(patch),
+      });
       return toTask(row);
     } catch (e) {
-      if (e.code === 'P2025') throw new TaskError(404, 'NOT_FOUND', 'Task not found');
+      if (e.code === 'P2025') throw taskNotFound();
       if (e.code === 'P2003') throw notMember();
       throw e;
     }
@@ -92,8 +109,7 @@ export class PrismaTaskStore {
     try {
       await withRetry(() => this.prisma.task.delete({ where: { id } }));
     } catch (e) {
-      if (e.code === 'P2025')
-        throw new TaskError(404, 'TASK_NOT_FOUND', 'Task not found');
+      if (e.code === 'P2025') throw taskNotFound();
       throw e;
     }
   }
