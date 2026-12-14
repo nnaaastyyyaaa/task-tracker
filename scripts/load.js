@@ -11,7 +11,6 @@ const RAMP = __ENV.RAMP || '30s';
 const SCALE = Number(__ENV.RATE_SCALE || 1);
 const LARGE_SHARE = Number(__ENV.LS03_LARGE_SHARE || 0.2);
 
-// Розмір сторінки для LS-03 / LS-04. Без PAGE_LIMIT поведінка як раніше (усі задачі).
 const PAGE = __ENV.PAGE_LIMIT ? `limit=${__ENV.PAGE_LIMIT}` : '';
 const withQs = (q) => (PAGE ? `${q}${q.includes('?') ? '&' : '?'}${PAGE}` : q);
 
@@ -260,7 +259,6 @@ function board(data, ep, query) {
   check(res, {
     [`${ep}: 200`]: (r) => r.status === 200,
     [`${ep}: data array`]: (r) => r.body.startsWith('{"data":['),
-    // з PAGE_LIMIT відповідь має містити meta; інакше параметр не доходить до сервера
     [`${ep}: paged`]: (r) => !PAGE || r.body.includes('"meta"'),
   });
 }

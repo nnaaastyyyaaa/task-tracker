@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Project } from '../../src/modules/project/entity.js';
 import { ProjectMember } from '../../src/modules/projectMember/entity.js';
-import { Task } from '../../src/modules/task/entity.js';
 import { User } from '../../src/modules/user/entity.js';
-
-// Для форми об'єктів скрізь toStrictEqual: він ловить зайві й зниклі поля,
-// тому витік чутливих даних або втрата поля одразу валить тест.
 
 describe('User entity', () => {
   const row = {

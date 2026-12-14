@@ -52,7 +52,6 @@ export class PrismaTaskStore {
     const where = { project_id: projectId };
     if (assigneeId !== undefined) where.assignee_id = assigneeId;
     if (after) {
-      // keyset: (created_at, id) > (after.createdAt, after.id)
       where.OR = [
         { created_at: { gt: after.createdAt } },
         { created_at: after.createdAt, id: { gt: after.id } },

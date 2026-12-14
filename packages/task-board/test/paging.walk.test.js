@@ -26,7 +26,6 @@ function memoryStore(tasks) {
 describe('paging through a whole board', () => {
   const t0 = new Date('2026-10-01T10:00:00.000Z');
   const t1 = new Date('2026-10-01T10:00:00.001Z');
-  // many tasks share a timestamp, ids deliberately not in insertion order
   const tasks = [9, 3, 7, 1, 8, 2, 6, 4, 5, 10, 11].map((id) => ({
     id,
     projectId: 10,

@@ -1,7 +1,3 @@
-// Time the board read path (service -> store -> JSON) for several page sizes.
-// Usage (server and k6 stopped):
-//   DOTENV_CONFIG_PATH=.env.test.local node scripts/profile-board-pages.js
-// Optional: PROJECT_ID=1 USER_ID=8 RUNS=30 LIMITS=none,50,500 node scripts/profile-board-pages.js
 import 'dotenv/config';
 import pg from 'pg';
 import { taskService } from '../src/container/task.js';
@@ -31,13 +27,11 @@ async function measure(fn) {
   return { median: pct(times, 0.5), p95: pct(times, 0.95), last };
 }
 
-// Mirrors TaskController.listByProject: { data, meta? }.
 const body = (page) =>
   page.limit === null
     ? { data: page.items }
     : { data: page.items, meta: { limit: page.limit, nextCursor: page.nextCursor } };
 
-// Walk with big pages to get a cursor roughly in the middle of the project.
 async function deepCursor(targetRows) {
   let cursor;
   let seen = 0;
@@ -99,7 +93,6 @@ try {
     }
   }
 
-  // Reference: the same first-page SELECT through the raw driver.
   for (const l of LIMITS.filter((x) => x !== 'none')) {
     const raw = await measure(
       async () =>

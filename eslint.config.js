@@ -22,4 +22,10 @@ export default defineConfig([
       },
     },
   },
+  {
+    files: ['scripts/load.js'],
+    languageOptions: {
+      globals: { __ENV: 'readonly', open: 'readonly' },
+    },
+  },
 ]);

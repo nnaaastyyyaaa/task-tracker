@@ -1,5 +1,3 @@
-// Compile-time check: the implementation must satisfy the published contract,
-// and a minimal adapter set must satisfy the ports.
 import { TaskService as Impl } from '../src/index.js';
 import type {
   ProjectAccess,

@@ -29,11 +29,9 @@ describe('E2E: full team workflow', () => {
   });
 
   it('goes from registration to logout', async () => {
-    // 1. Реєстрація і вхід team_lead та team_member
     const lead = await signUp(server.baseUrl, leadUser);
     const member = await signUp(server.baseUrl, memberUser);
 
-    // 2. Лідер створює проєкт і стає його власником
     const projectResponse = await lead.client.post('/projects', {
       name: 'Launch',
       description: 'Q4 launch',
@@ -50,12 +48,10 @@ describe('E2E: full team workflow', () => {
       ownerId: lead.id,
     });
 
-    // Учасник проєкту ще не бачить
     const beforeInvite = await member.client.get('/projects');
     expect(beforeInvite.status).toBe(200);
     expect(beforeInvite.body.data).toEqual([]);
 
-    // 3. Додавання учасника за email
     const members = await addMember(lead.client, project.id, memberUser.email);
 
     expect(members.map((item) => item.id).sort(byId)).toEqual(
@@ -69,7 +65,6 @@ describe('E2E: full team workflow', () => {
     const afterInvite = await member.client.get('/projects');
     expect(afterInvite.body.data.map((item) => item.id)).toEqual([project.id]);
 
-    // 4. Створення задач із виконавцями
     const memberTask = await createTask(lead.client, project.id, {
       title: 'Write docs',
       priority: 'high',
@@ -89,7 +84,6 @@ describe('E2E: full team workflow', () => {
     });
     expect(leadTask).toMatchObject({ status: 'todo', assigneeId: lead.id });
 
-    // 5. Виконавець проводить задачу todo -> in_progress -> review -> done
     for (const status of ['in_progress', 'review', 'done']) {
       const moved = await member.client.patch(`/tasks/${memberTask.id}/status`, {
         status,
@@ -102,7 +96,6 @@ describe('E2E: full team workflow', () => {
       expect(fetched.body.data.status).toBe(status);
     }
 
-    // 6. Дошка: фільтри «усі» та «лише мої»
     const all = await lead.client.get(`/projects/${project.id}/tasks`);
 
     expect(all.status).toBe(200);
@@ -126,7 +119,6 @@ describe('E2E: full team workflow', () => {
     expect(badFilter.status).toBe(400);
     expect(badFilter.body.error.code).toEqual(expect.any(String));
 
-    // 7. Видалення задачі
     const removed = await lead.client.del(`/tasks/${memberTask.id}`);
     expect(removed.status).toBe(204);
 
@@ -137,7 +129,6 @@ describe('E2E: full team workflow', () => {
     const remaining = await lead.client.get(`/projects/${project.id}/tasks`);
     expect(remaining.body.data.map((item) => item.id)).toEqual([leadTask.id]);
 
-    // 8. Вихід: сесія видалена, старий sid більше не працює
     const oldSid = lead.client.sid;
     expect(oldSid).toBeTruthy();
 
@@ -148,7 +139,6 @@ describe('E2E: full team workflow', () => {
     const replay = await new Client(server.baseUrl, oldSid).get('/projects');
     expect(replay.status).toBe(401);
 
-    // Сесія учасника не постраждала
     const memberStill = await member.client.get('/projects');
     expect(memberStill.status).toBe(200);
   });

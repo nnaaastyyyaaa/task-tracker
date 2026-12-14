@@ -153,7 +153,6 @@ export class TaskService {
       rawLimit === undefined ? this.defaultLimit : parseLimit(rawLimit, this.maxLimit);
     const after = cursor === undefined ? undefined : decodeCursor(cursor);
 
-    // One extra row tells us whether another page exists.
     const rows = await this.store.list({
       projectId,
       assigneeId,
