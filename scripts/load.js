@@ -208,7 +208,7 @@ export function setup() {
   }
   console.log(
     `setup: ${emails.length} sessions created (TTL сесії — 1 год, тримайте прогін коротшим)` +
-      (PAGE ? `; сторінки: ${PAGE}` : '; без пагінації'),
+      (PAGE ? `; сторінки: ${PAGE}` : '; без limit'),
   );
   return { sessions };
 }
@@ -349,7 +349,9 @@ const ms = (x) => (x === undefined ? '    -' : x.toFixed(1).padStart(7));
 export function handleSummary(data) {
   const out = [];
   out.push('\n=== task-tracker load test: підсумок за сценаріями ===');
-  out.push(PAGE ? `режим: ${PAGE}` : 'режим: без пагінації');
+  out.push(
+    PAGE ? `режим: ${PAGE}` : 'режим: без limit (діє ліміт сервера за замовчуванням)',
+  );
   out.push(
     `${'сценарій'.padEnd(24)}${'req'.padStart(8)}${'p50'.padStart(8)}${'p95'.padStart(8)}${'p99'.padStart(8)}${'max'.padStart(8)}  fail%   SLO p95`,
   );
@@ -416,5 +418,7 @@ export function handleSummary(data) {
       `\n⚠ dropped_iterations: ${dropped} (генератор/сервер не встигає за цільовим RPS)`,
     );
   out.push('');
-  return { stdout: out.join('\n'), 'summary.json': JSON.stringify(data, null, 2) };
+  // SUMMARY=results/<name>.json writes the summary straight into results/ (see Makefile).
+  const summaryFile = __ENV.SUMMARY || 'summary.json';
+  return { stdout: out.join('\n'), [summaryFile]: JSON.stringify(data, null, 2) };
 }
