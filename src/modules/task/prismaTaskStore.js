@@ -1,5 +1,5 @@
 import pkg from '@prisma/client';
-import { TaskError } from '../../../packages/task-board/src/index.js';
+import { TaskError } from '@task-tracker/task-board';
 import { withRetry } from '../../utils/retry.js';
 
 const { Prisma } = pkg;
@@ -80,10 +80,7 @@ export class PrismaTaskStore {
 
   async update(id, patch) {
     try {
-      const row = await this.prisma.task.update({
-        where: { id },
-        data: toRow(patch),
-      });
+      const row = await this.prisma.task.update({ where: { id }, data: toRow(patch) });
       return toTask(row);
     } catch (e) {
       if (e.code === 'P2025') throw taskNotFound();

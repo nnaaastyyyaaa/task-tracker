@@ -7,6 +7,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY package.json package-lock.json prisma7.config.ts ./
+COPY packages/task-board/package.json ./packages/task-board/
 COPY prisma ./prisma
 
 RUN npm ci --omit=dev --ignore-scripts \

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { AppError, isTransient, CustomHandler } from '../../src/utils/errorHandler.js';
-import { TaskError } from '../../packages/task-board/src/index.js';
+import { TaskError } from '@task-tracker/task-board';
 
 describe('AppError', () => {
   it('return error with status, code and message', () => {

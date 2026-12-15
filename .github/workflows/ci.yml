@@ -85,3 +85,65 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | npx commitlint --verbose
+  # Smoke run of the production image: build it, start it against a throwaway
+  # Postgres and wait for /health and /version. Unit tests never execute
+  # docker-entrypoint.sh or the Dockerfile, so a broken entrypoint (lab 4,
+  # blue-green experiment) or a file missing from the image passed CI green.
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tracker
+          POSTGRES_PASSWORD: tracker
+          POSTGRES_DB: tracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tracker -d tracker"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t task-tracker:ci .
+
+      - name: Start container (entrypoint runs migrations, then the server)
+        run: >
+          docker run -d --name app --network host
+          -e DATABASE_URL=postgresql://tracker:tracker@localhost:5432/tracker
+          -e PORT=3000
+          task-tracker:ci
+
+      - name: Wait for /health and check /version
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:3000/health > /dev/null 2>&1; then
+              actual=$(curl -fsS http://127.0.0.1:3000/version | jq -r .sha)
+              echo "GET /version -> ${actual}"
+              if [ "$actual" = "$EXPECTED_SHA" ]; then
+                echo "OK: image starts and serves ${EXPECTED_SHA}"
+                exit 0
+              fi
+              echo "unexpected SHA, expected ${EXPECTED_SHA}"
+              exit 1
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' app)" != "true" ]; then
+              echo "container exited before becoming healthy"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "container did not become healthy in 90 s"
+          exit 1
+
+      - name: Container logs
+        if: always()
+        run: docker logs app || true

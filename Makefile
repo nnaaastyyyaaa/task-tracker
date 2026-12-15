@@ -32,6 +32,10 @@ USER_ID       ?= 8
 
 DB_ENV = DATABASE_URL=$(LOAD_DB_URL)
 
+# Commit being measured; "-dirty" if there are uncommitted changes. Written into
+# every results file so that each number can be traced back to the code.
+GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)$(shell test -n "$$(git status --porcelain --untracked-files=no 2>/dev/null)" && echo -dirty)
+
 .PHONY: help db fresh reseed serve serve-profile load load-series aggregate \
         profile explain monitor version frontend-preview check
 
@@ -74,7 +78,7 @@ load:
 	@curl -fsS $(BASE_URL)/health > /dev/null || \
 	  { echo "API is not running on $(BASE_URL): start it with 'make serve'"; exit 1; }
 	mkdir -p results
-	k6 run -e BASE_URL=$(BASE_URL) -e RATE_SCALE=$(SCALE) -e PAGE_LIMIT=$(PAGE) \
+	k6 run -e BASE_URL=$(BASE_URL) -e RATE_SCALE=$(SCALE) -e PAGE_LIMIT=$(PAGE) -e GIT_SHA=$(GIT_SHA) \
 	  -e DURATION=$(DURATION) -e SCENARIOS=$(SCENARIOS) \
 	  -e SUMMARY=results/$(NAME).json scripts/load.js
 
@@ -92,13 +96,15 @@ aggregate:
 
 profile:
 	mkdir -p results
-	$(DB_ENV) PROJECT_ID=$(PROJECT_ID) USER_ID=$(USER_ID) TASK_LIST_DEFAULT_LIMIT=$(DEFAULT_LIMIT) \
-	  node scripts/profile-board-updated.js | tee results/$(NAME)-profile.txt
+	{ echo "commit: $(GIT_SHA), TASK_LIST_DEFAULT_LIMIT=$(DEFAULT_LIMIT)"; \
+	  $(DB_ENV) PROJECT_ID=$(PROJECT_ID) USER_ID=$(USER_ID) TASK_LIST_DEFAULT_LIMIT=$(DEFAULT_LIMIT) \
+	  node scripts/profile-board-updated.js; } | tee results/$(NAME)-profile.txt
 
 explain:
 	mkdir -p results
-	docker exec -i $(PG_CONTAINER) psql -U tracker -d tracker_test -v pid=$(PROJECT_ID) \
-	  < scripts/explain-pages.sql | tee results/$(NAME)-explain.txt
+	{ echo "commit: $(GIT_SHA)"; \
+	  docker exec -i $(PG_CONTAINER) psql -U tracker -d tracker_test -v pid=$(PROJECT_ID) \
+	  < scripts/explain-pages.sql; } | tee results/$(NAME)-explain.txt
 
 monitor:
 	mkdir -p results
