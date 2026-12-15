@@ -1,4 +1,4 @@
-import { TaskError } from '../../packages/task-board/src/index.js';
+import { TaskError } from '@task-tracker/task-board';
 
 export class AppError extends Error {
   constructor(status, code, message, headers = {}) {

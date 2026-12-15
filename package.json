@@ -15,6 +15,9 @@
   "author": "Anastasiia Andriienko",
   "type": "module",
   "main": "src/server.js",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
     "lint": "eslint . --ext .js",
@@ -70,6 +73,7 @@
     "@fastify/cors": "^11.3.1",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
+    "@task-tracker/task-board": "0.1.0",
     "bcrypt": "^6.0.0",
     "dotenv": "18.0.7",
     "fastify": "^5.12.5",

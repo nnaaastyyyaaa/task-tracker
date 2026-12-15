@@ -1,5 +1,4 @@
-import { MAX_LIMIT } from '../../../packages/task-board/src/index.js';
-
+import { MAX_LIMIT } from '@task-tracker/task-board';
 export const DEFAULT_TASK_LIST_LIMIT = 100;
 
 /**

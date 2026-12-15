@@ -1,4 +1,4 @@
-import { TaskService } from '../../packages/task-board/src/index.js';
+import { TaskService } from '@task-tracker/task-board';
 import { PrismaTaskStore } from '../modules/task/prismaTaskStore.js';
 import { createProjectAccess, createUserDirectory } from '../modules/task/adapters.js';
 import { parseDefaultLimit } from '../modules/task/listLimit.js';

@@ -418,7 +418,17 @@ export function handleSummary(data) {
       `\n⚠ dropped_iterations: ${dropped} (генератор/сервер не встигає за цільовим RPS)`,
     );
   out.push('');
-  // SUMMARY=results/<name>.json writes the summary straight into results/ (see Makefile).
   const summaryFile = __ENV.SUMMARY || 'summary.json';
-  return { stdout: out.join('\n'), [summaryFile]: JSON.stringify(data, null, 2) };
+  const run = {
+    sha: __ENV.GIT_SHA || 'unknown',
+    rateScale: SCALE,
+    pageLimit: __ENV.PAGE_LIMIT || null,
+    duration: DURATION,
+    finishedAt: new Date().toISOString(),
+  };
+  out.splice(1, 0, `коміт: ${run.sha}, RATE_SCALE=${SCALE}, DURATION=${DURATION}`);
+  return {
+    stdout: out.join('\n'),
+    [summaryFile]: JSON.stringify({ run, ...data }, null, 2),
+  };
 }

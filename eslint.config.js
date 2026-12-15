@@ -23,6 +23,53 @@ export default defineConfig([
     },
   },
   {
+    files: ['packages/task-board/**/*.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@prisma/client',
+              message: 'task-board talks to storage only through the TaskStore port.',
+            },
+            {
+              name: '@prisma/adapter-pg',
+              message: 'task-board talks to storage only through the TaskStore port.',
+            },
+            {
+              name: 'pg',
+              message: 'task-board talks to storage only through the TaskStore port.',
+            },
+            { name: 'fastify', message: 'task-board must not depend on the HTTP layer.' },
+          ],
+          patterns: [
+            {
+              group: ['../../*', '../../**'],
+              message: 'task-board must not import anything outside the package.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.js', 'tests/**/*.js', 'scripts/**/*.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/packages/task-board/**'],
+              message: "Import the library by name: '@task-tracker/task-board'.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['scripts/load.js'],
     languageOptions: {
       globals: { __ENV: 'readonly', open: 'readonly' },

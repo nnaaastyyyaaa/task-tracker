@@ -1,5 +1,5 @@
 {
-  "name": "task-board",
+  "name": "@task-tracker/task-board",
   "version": "0.1.0",
   "description": "Task domain logic with explicit ports (TaskStore, ProjectAccess, UserDirectory)",
   "private": true,
